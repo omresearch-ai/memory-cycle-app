@@ -53,6 +53,55 @@ describe("Phase N1 — Calibrated Base", () => {
   });
 });
 
+describe("Phase N4 — Cycle Phase classifier", () => {
+  it("classifies trough / recovery / peak / decline correctly", async () => {
+    const { classifyPhase } = await import("@/components/panels/CyclePhaseDiagram");
+    expect(classifyPhase(0.7, 0.05)).toBe("Trough");
+    expect(classifyPhase(0.95, 0.10)).toBe("Recovery");
+    expect(classifyPhase(1.20, 0.05)).toBe("Peak");
+    expect(classifyPhase(0.95, -0.05)).toBe("Decline");
+  });
+});
+
+describe("Phase N6 — 2.5D Surface grid", () => {
+  it("buildGrid returns 96 cells (12×8)", async () => {
+    const { buildGrid } = await import("@/components/panels/SurfacePanel");
+    const cells = buildGrid("base-consensus", O, "pe", 1.0);
+    expect(cells.length).toBe(12 * 8);
+  });
+
+  it("cells have positive PT under base + mid-z", async () => {
+    const { buildGrid } = await import("@/components/panels/SurfacePanel");
+    const cells = buildGrid("base-consensus", O, "pe", 1.0);
+    for (const c of cells) {
+      expect(c.pt).toBeGreaterThan(0);
+      expect(Number.isFinite(c.pt)).toBe(true);
+    }
+  });
+});
+
+describe("Phase N8 — Diff Viewer", () => {
+  it("diffOverrides returns only differing keys, sorted by abs delta desc", async () => {
+    const { diffOverrides } = await import("@/components/panels/DiffViewer");
+    const a = {
+      aspMultiplierByProduct: { DRAM_ex_HBM: 1, HBM3: 1, HBM3E: 1, HBM4: 1, HBM4E: 1, HBM5: 1, NAND: 1 },
+      muHbmMixMultiplier: 1, hbmAspHaircut: 1, dramAspHaircut: 1,
+      gmCompression: 0, fy27HbmUnitsUplift: 1,
+      peCompression: { davidson: 1, melius: 1, hsbc: 1, ubs: 1, bernstein: 1, bottomsup: 1 },
+    };
+    const b = {
+      ...a,
+      aspMultiplierByProduct: { ...a.aspMultiplierByProduct, HBM4: 1.5 },
+      muHbmMixMultiplier: 1.2,
+      peCompression: { ...a.peCompression, davidson: 0.7 },
+    };
+    const diffs = diffOverrides(a, b);
+    expect(diffs.length).toBe(3); // HBM4, muHbmMix, davidson PE
+    // Sorted desc by abs delta — HBM4 50% > davidson 30% > mix 20%
+    expect(diffs[0].key).toBe("aspMult.HBM4");
+  });
+});
+
 describe("Phase N2 — PE De-Rate Stress scenario", () => {
   it("MU PT compresses ~30% under PE de-rate", () => {
     const base = runModel(buildInputs("base-consensus", O));

@@ -15,12 +15,19 @@ import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
 import { CollabPanel } from "@/components/panels/CollabPanel";
 import { CalibrationPanel } from "@/components/panels/CalibrationPanel";
 import { CalibrationHealthBadge } from "@/components/panels/CalibrationHealthBadge";
+import { SankeyView } from "@/components/panels/SankeyView";
+import { CyclePhaseDiagram } from "@/components/panels/CyclePhaseDiagram";
+import { ASPCurveEditor } from "@/components/panels/ASPCurveEditor";
+import { SurfacePanel } from "@/components/panels/SurfacePanel";
+import { DiffViewer } from "@/components/panels/DiffViewer";
+import { OnboardingTour } from "@/components/panels/OnboardingTour";
 import { BenchmarksPanel } from "@/components/panels/BenchmarksPanel";
 import { MemoPanel } from "@/components/panels/MemoPanel";
 
 export function AppShell() {
   return (
     <main className="container py-4 sm:py-6 space-y-3 sm:space-y-4 px-3 sm:px-6">
+      <OnboardingTour />
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
@@ -45,6 +52,11 @@ export function AppShell() {
           <TabsTrigger value="calib">Calibration</TabsTrigger>
           <TabsTrigger value="benchmarks">Benchmarks</TabsTrigger>
           <TabsTrigger value="memo">Memo</TabsTrigger>
+          <TabsTrigger value="cycle">Cycle</TabsTrigger>
+          <TabsTrigger value="sankey">Sankey</TabsTrigger>
+          <TabsTrigger value="surface">Surface</TabsTrigger>
+          <TabsTrigger value="aspedit">ASP Edit</TabsTrigger>
+          <TabsTrigger value="diff">Diff</TabsTrigger>
           <TabsTrigger value="viz">Visualizations</TabsTrigger>
           <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
           <TabsTrigger value="pnl">P&L</TabsTrigger>
@@ -73,6 +85,21 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="memo">
           <MemoPanel />
+        </TabsContent>
+        <TabsContent value="cycle">
+          <CyclePhaseDiagram />
+        </TabsContent>
+        <TabsContent value="sankey">
+          <SankeyView />
+        </TabsContent>
+        <TabsContent value="surface">
+          <SurfacePanel />
+        </TabsContent>
+        <TabsContent value="aspedit">
+          <ASPCurveEditor />
+        </TabsContent>
+        <TabsContent value="diff">
+          <DiffViewer />
         </TabsContent>
         <TabsContent value="viz">
           <VisualizationsPanel />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 
-type ExportFormat = "xlsx" | "pdf";
+type ExportFormat = "xlsx" | "pdf" | "pptx";
 
 export function ExportButton() {
   const scenario = useAppStore((s) => s.scenario);
@@ -73,23 +73,25 @@ export function ExportButton() {
     URL.revokeObjectURL(url);
   }
 
+  // Phase N7: PPTX export deferred. pptxgenjs imports node:https at module
+  // top-level; webpack 5 dynamic-import static analysis pulls it into the
+  // client bundle. Workarounds (resolve.fallback, alias) didn't lift the
+  // build error in time. lib/export-pptx.ts kept for future re-enable when
+  // we either (a) move PPTX gen to a server route, (b) replace pptxgenjs
+  // with a browser-native PPTX builder, or (c) build pptxgenjs from source
+  // with node deps stripped.
+
   return (
     <div className="flex items-center gap-1">
       <Button
-        variant="secondary"
-        size="sm"
-        onClick={exportXlsx}
-        disabled={busy !== null}
-        className="text-xs"
+        variant="secondary" size="sm" onClick={exportXlsx}
+        disabled={busy !== null} className="text-xs"
       >
         {busy === "xlsx" ? "Building…" : "Export XLSX"}
       </Button>
       <Button
-        variant="secondary"
-        size="sm"
-        onClick={exportPdf}
-        disabled={busy !== null}
-        className="text-xs"
+        variant="secondary" size="sm" onClick={exportPdf}
+        disabled={busy !== null} className="text-xs"
       >
         {busy === "pdf" ? "Building…" : "Export PDF"}
       </Button>
