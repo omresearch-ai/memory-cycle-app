@@ -11,13 +11,15 @@ const OPTIONS: { id: ScenarioId; label: string; subtitle: string; tone: "bull" |
   { id: "davidson-bull",        label: "Davidson Bull",   subtitle: "MU $1,000+", tone: "bull" },
   { id: "melius-aggressive",    label: "Melius Aggr",     subtitle: "$100B HBM TAM", tone: "bull" },
   { id: "super-cycle",          label: "Super-Cycle",     subtitle: "G3.5 +12mo early", tone: "bull" },
-  { id: "base-consensus",       label: "Base",            subtitle: "Consensus", tone: "base" },
+  { id: "base-consensus",       label: "Calib Base",      subtitle: "MU/SK anchored", tone: "base" },
+  { id: "workbook-defaults",    label: "Workbook",        subtitle: "Raw inputs", tone: "base" },
   { id: "sell-side-median",     label: "Sell-Side Med",   subtitle: "Street avg", tone: "base" },
   { id: "bear-samsung-flood",   label: "Bear-A",          subtitle: "Samsung HBM4", tone: "bear" },
   { id: "bear-china-overcap",   label: "Bear-B",          subtitle: "China overcap", tone: "bear" },
   { id: "bear-ai-capex-pause",  label: "Bear-C",          subtitle: "Capex pause", tone: "bear" },
   { id: "bear-cyclical-crash",  label: "Bear-D",          subtitle: "Cyclical crash", tone: "bear" },
   { id: "bear-geopolitical",    label: "Bear-E",          subtitle: "Geopolitical", tone: "bear" },
+  { id: "pe-de-rate",           label: "PE De-Rate",      subtitle: "Multiple compression", tone: "bear" },
 ];
 
 export function ScenarioToolbar() {

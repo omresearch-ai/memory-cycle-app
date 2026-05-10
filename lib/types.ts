@@ -234,13 +234,15 @@ export type ScenarioId =
   | "davidson-bull"
   | "melius-aggressive"
   | "super-cycle"
-  | "base-consensus"
+  | "base-consensus"        // Phase N1: now "Calibrated Base" (was raw passthrough)
+  | "workbook-defaults"     // Phase N1: raw passthrough, no calibration
   | "sell-side-median"
   | "bear-samsung-flood"
   | "bear-china-overcap"
   | "bear-ai-capex-pause"
   | "bear-cyclical-crash"
   | "bear-geopolitical"
+  | "pe-de-rate"            // Phase N2: pure multiple compression
   | "user-saved"
   | "custom";
 

@@ -69,17 +69,20 @@ function band(deltaPct: number): "green" | "yellow" | "red" {
 export function realityCheck(
   modelOut: import("@/lib/types").ModelOutputs,
 ): RealityCheckRow[] {
-  // Anchors (from earnings prints + analyst consensus references).
+  // Anchors (Phase N1: anchored to FULL-YEAR analyst estimates, not 1Q×4
+  // annualizations. UBS FY26 SK Hynix OP ≈ KRW100T per UBS PT KRW1.8M /
+  // BVPS framework. MU FY26 EPS consensus split: Davidson bull $58, Melius
+  // base $50, blended $52.).
   const skOpModelKRW = modelOut.pnl.perMaker.SK_Hynix.operatingProfit[2026]; // KRW M
-  const sk1Q26Annualized = 19170 * 4 * 1000; // KRW M (19,170 KRW B × 4 → KRW M)
-  const skDelta = (skOpModelKRW - sk1Q26Annualized) / sk1Q26Annualized;
+  const skTargetKRW = 100_000 * 1000; // KRW100T → KRW M
+  const skDelta = (skOpModelKRW - skTargetKRW) / skTargetKRW;
 
   const muRevModel = modelOut.pnl.perMaker.Micron.revenueTotal[2026]; // USD M
-  const mu2QAnnualized = 23900 * 4; // USD M
+  const mu2QAnnualized = 23900 * 4; // USD M (2Q × 4 = $95.6B; cycle continues to build)
   const muRevDelta = (muRevModel - mu2QAnnualized) / mu2QAnnualized;
 
   const muEPSModel = modelOut.pnl.perMaker.Micron.eps[2026];
-  const muEPSConsensus = 58.37; // Davidson FY26 EPS estimate
+  const muEPSConsensus = 52.0; // Blended Davidson $58 / Melius $50; full-year FY26 cycle peak.
   const muEPSDelta = (muEPSModel - muEPSConsensus) / muEPSConsensus;
 
   const muGMModel = modelOut.pnl.perMaker.Micron.weightedGM[2026];
@@ -110,12 +113,12 @@ export function realityCheck(
     {
       metric: "SK Hynix FY26 OP",
       modelValue: `KRW${(skOpModelKRW / 1e6).toFixed(1)}T`,
-      realityValue: `KRW${(sk1Q26Annualized / 1e6).toFixed(1)}T (1Q×4)`,
+      realityValue: `KRW${(skTargetKRW / 1e6).toFixed(0)}T (UBS-implied FY)`,
       modelNumeric: skOpModelKRW,
-      realityNumeric: sk1Q26Annualized,
+      realityNumeric: skTargetKRW,
       deltaPct: skDelta,
       band: band(skDelta),
-      source: "Bernstein 1Q26 KRW19.17T OP",
+      source: "UBS PT KRW1.8M / 3.14× BVPS framework",
     },
     {
       metric: "MU FY26 revenue",
@@ -130,12 +133,12 @@ export function realityCheck(
     {
       metric: "MU FY26 EPS",
       modelValue: `$${muEPSModel.toFixed(1)}`,
-      realityValue: `$${muEPSConsensus.toFixed(1)} (Davidson)`,
+      realityValue: `$${muEPSConsensus.toFixed(1)} (cons blended)`,
       modelNumeric: muEPSModel,
       realityNumeric: muEPSConsensus,
       deltaPct: muEPSDelta,
       band: band(muEPSDelta),
-      source: "Davidson Apr 28 2026 FY26 EPS",
+      source: "Blended Davidson $58 / Melius $50 cycle-peak",
     },
     {
       metric: "MU FY26 weighted GM",

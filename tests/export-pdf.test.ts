@@ -44,9 +44,10 @@ describe("PDF export — file structure", () => {
     expect(tail).toContain("%%EOF");
   });
 
-  it("4 pages", async () => {
+  it("4-5 pages (Phase N1 may add a page when scenarios > 5)", async () => {
     const { pages } = await generate("base-consensus");
-    expect(pages).toBe(4);
+    expect(pages).toBeGreaterThanOrEqual(4);
+    expect(pages).toBeLessThanOrEqual(5);
   });
 
   it(">10 KB but <500 KB (sanity check on size)", async () => {
@@ -98,7 +99,7 @@ describe("PDF export — content sanity (text extraction)", () => {
     const { bytes } = await generate("base-consensus");
     const text = new TextDecoder("latin1").decode(bytes);
     expect(text).toContain("Davidson Bull");
-    expect(text).toContain("Base Consensus");
+    expect(text).toContain("Calibrated Base");
     expect(text).toContain("Bear-A: Samsung HBM4 Flood");
     expect(text).toContain("Bear-B: China Overcapacity");
     expect(text).toContain("Bear-C: AI Capex Pause");

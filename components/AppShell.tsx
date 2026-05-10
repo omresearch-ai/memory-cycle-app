@@ -14,20 +14,24 @@ import { EVCard } from "@/components/panels/EVCard";
 import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
 import { CollabPanel } from "@/components/panels/CollabPanel";
 import { CalibrationPanel } from "@/components/panels/CalibrationPanel";
+import { CalibrationHealthBadge } from "@/components/panels/CalibrationHealthBadge";
 import { BenchmarksPanel } from "@/components/panels/BenchmarksPanel";
 import { MemoPanel } from "@/components/panels/MemoPanel";
 
 export function AppShell() {
   return (
     <main className="container py-4 sm:py-6 space-y-3 sm:space-y-4 px-3 sm:px-6">
-      <header>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
-          Memory Cycle Model
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground">
-          MU + SK Hynix bottoms-up supply / demand / ASP / valuation. Anchored
-          to Davidson, UBS, Bernstein, Melius, JPM, HSBC.
-        </p>
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
+            Memory Cycle Model
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            MU + SK Hynix bottoms-up supply / demand / ASP / valuation. Anchored
+            to Davidson, UBS, Bernstein, Melius, JPM, HSBC.
+          </p>
+        </div>
+        <CalibrationHealthBadge />
       </header>
 
       <ScenarioToolbar />

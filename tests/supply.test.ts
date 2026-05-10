@@ -7,7 +7,10 @@ import { DEFAULT_INPUTS } from "@/data/defaults";
 import { runModel, hbmFamilyTotal } from "@/lib/model";
 import { MAKERS, PRODUCTS, YEARS, HBM_GENS } from "@/data/constants";
 
-const out = runModel(DEFAULT_INPUTS).supply;
+// Phase N1: supply tests assert against raw workbook-defaults (no
+// scenario calibration applied). Calibrated Base (the new base-consensus)
+// applies SK Hynix HBM yield haircut for FY26 only.
+const out = runModel({ ...DEFAULT_INPUTS, scenario: "workbook-defaults" }).supply;
 const HBM_FAMILY = hbmFamilyTotal(out.industryTotals);
 
 describe("supply: sanity gates vs Davidson FY30 framework", () => {

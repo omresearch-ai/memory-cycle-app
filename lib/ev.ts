@@ -10,12 +10,14 @@ const ALL: ScenarioId[] = [
   "melius-aggressive",
   "super-cycle",
   "base-consensus",
+  "workbook-defaults",
   "sell-side-median",
   "bear-samsung-flood",
   "bear-china-overcap",
   "bear-ai-capex-pause",
   "bear-cyclical-crash",
   "bear-geopolitical",
+  "pe-de-rate",
 ];
 
 export interface EVResult {
