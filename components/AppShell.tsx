@@ -14,6 +14,7 @@ import { EVCard } from "@/components/panels/EVCard";
 import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
 import { CollabPanel } from "@/components/panels/CollabPanel";
 import { CalibrationPanel } from "@/components/panels/CalibrationPanel";
+import { BenchmarksPanel } from "@/components/panels/BenchmarksPanel";
 
 export function AppShell() {
   return (
@@ -37,6 +38,7 @@ export function AppShell() {
           <TabsTrigger value="mc">Monte Carlo</TabsTrigger>
           <TabsTrigger value="collab">Collab</TabsTrigger>
           <TabsTrigger value="calib">Calibration</TabsTrigger>
+          <TabsTrigger value="benchmarks">Benchmarks</TabsTrigger>
           <TabsTrigger value="viz">Visualizations</TabsTrigger>
           <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
           <TabsTrigger value="pnl">P&L</TabsTrigger>
@@ -59,6 +61,9 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="calib">
           <CalibrationPanel />
+        </TabsContent>
+        <TabsContent value="benchmarks">
+          <BenchmarksPanel />
         </TabsContent>
         <TabsContent value="viz">
           <VisualizationsPanel />

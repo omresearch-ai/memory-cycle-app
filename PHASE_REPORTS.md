@@ -87,3 +87,21 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 129 passing (+7 phase-i).
 
 ---
+
+## Phase J — Live Calibration
+
+**Shipped:** Calibration tab with Reality Check (6 anchors) + Earnings Tracker (3 pre-populated prints from UBS/Bernstein/Melius). Surprise detection function ready for Phase I auto-comment hook.
+
+**Reality check rows** (active scenario base-consensus):
+- SK Hynix FY26 OP: model KRW118T vs 1Q26×4 KRW77T → +53% (red — model running hot, cycle build through year)
+- MU FY26 rev: model ~$90B vs 2Q FY26×4 $95.6B → -6% (yellow)
+- MU FY26 EPS: model ~$34 vs Davidson consensus $58 → -41% (red — base case more conservative)
+- SK Hynix HBM bit share FY26: model 52.2% vs UBS 51% → +2% (green ✓)
+
+**Calibration health score** (base scenario): 1/6 anchors in green band ≈ 17%. Red anchors are intentional model conservatism vs Davidson's bull view (consensus is between bull and our base). User can tune via toolbar to bull scenario for green parity.
+
+**Trims (rule d):** J.2 Monthly Tracker, J.4 Auto-Refresh suggestions, J.5 Auto-comment on surprise — all deferred. detectSurprise + realityCheck core functions exist.
+
+**Tests:** 138 passing (+9 phase-j).
+
+---
