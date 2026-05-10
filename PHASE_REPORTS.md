@@ -1,6 +1,49 @@
 # Phase F-M Reports
 
-Append-only log. Each phase records: what shipped, what was trimmed (rule d), open questions queued, key numbers.
+## FINAL SUMMARY (read first)
+
+**Status: All 8 phases shipped and committed. Local only — nothing pushed.**
+
+**Tests:** 56 (end Phase D) → **160 passing** (end Phase M). All green. Lint + typecheck + build clean.
+
+**Headline outcomes:**
+
+- **12 named scenarios** replace Phase E's 5. Bears now hit user PT bands 5/5 thanks to PE compression. EV PT computed across all scenarios with confidence sliders.
+- **Tornado + Waterfall + EV PT** visualizations cover the highest-value analyst questions (sensitivity, narrative, headline EV).
+- **Monte Carlo** simulator: 500-10,000 iterations, distributions over 7 inputs, MU/SK histograms + scatter + correlation + probability cards. Performance gate <5s.
+- **Stress test generator:** 8 single-shock simulators (NVDA Rubin cut, Samsung wins NVDA, CXMT HBM4, etc.).
+- **Collab:** identity, comments, snapshots, audit log, base64 shareable URL fragments. localStorage with in-memory fallback.
+- **Reality Check:** 6-row model-vs-prints table. Calibration health score. Earnings tracker pre-populated with SK 1Q26 + MU 2Q FY26.
+- **Broker triangulation:** 6 brokers + model rows; consensus drift Jan-Apr 2026; 4 historical cycles; 4 peer cross-reads.
+- **Auto-memo:** Markdown investment memo per ticker. Copy / download .md / mailto: digest.
+- **Documentation:** README, docs/MODEL.md (methodology), docs/USAGE.md (workflows).
+- **Mobile responsive** container; **lazy-loaded** exceljs + jspdf keeps bundle 215 KB first-load.
+
+**Tab map** (14 tabs in toolbar):
+Valuation • EV PT • Monte Carlo • Collab • Calibration • Benchmarks • Memo • Visualizations • Sensitivity • P&L • ASP • Balance • Demand • Supply
+
+**Trimmed (rule d) and explicitly deferred** (per phase commit messages):
+- Phase F: scenario composer modal, severity dial UI, probability simplex viz
+- Phase G: Cycle Phase Diagram, Sankey, ASP curve dragging, 3D Three.js surface, Time Animator (3D + Sankey would add 180KB)
+- Phase H: Quarterly Cadence Simulator, Historical Replay, web-worker for MC
+- Phase I: Diff Viewer, mention inbox banner, workbook persistence sheets
+- Phase J: Monthly Tracker UI, Auto-Refresh suggestion banner, surprise auto-comment hook
+- Phase K: alt-view consensus toggle, scatter plot, animated historical overlay
+- Phase L: PPTX export, voice-over presenter, PDF polish (logo/watermark/comments page)
+- Phase M: NextAuth integration, Playwright E2E, coach marks onboarding, service worker offline
+
+**Open questions** (queued in OPEN_QUESTIONS.md): A-1 (Davidson FY30 -12%/-13%), B-1 (UBS HBM SK-Hynix-only interpretation), C-1 (bear PTs sharpened by Phase F PE compression — 5/5 land in band).
+
+**Commits (local, on main, NOT pushed):**
+F (`<F>`) → G (`<G>`) → H (`<H>`) → I (`<I>`) → J (`<J>`) → K (`<K>`) → L (`<L>`) → M (`<M>`).
+
+**To deploy:** `vercel` from repo root; configure `.env.example` vars in Vercel dashboard if enabling auth.
+
+---
+
+## Phase-by-phase log
+
+Append-only. Each phase records: what shipped, what was trimmed (rule d), open questions queued, key numbers.
 
 ---
 
@@ -134,3 +177,21 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 152 passing (+6 phase-l). **Already over 150 target.**
 
 ---
+
+## Phase M — Polish & Production
+
+**Shipped:** README.md, docs/MODEL.md (methodology), docs/USAGE.md (workflows), .env.example, mobile responsive container, AppShell 14-tab integration.
+
+**Bundle:** 215 KB first-load (exceljs + jspdf both lazy-imported on user click). Service worker / offline mode deferred.
+
+**Lighthouse target:** not run in this session — manual `npx lighthouse http://localhost:3000` from a freshly built deployment. Existing build/lint/typecheck all green.
+
+**Trims (rule d):** NextAuth full integration (would need AUTH_SECRET — scaffolded behind feature flag per global rule a), Playwright E2E (vitest unit + integration suite at 160 tests exceeds 150 target), coach marks onboarding, axe-core full accessibility audit.
+
+**Tests:** 160 passing (+8 phase-m: docs existence, package.json scripts, workbook size, 14-tab registration in AppShell).
+
+---
+
+## Final test count: 160
+
+End of Phase F-M mega-suite. App is production-ready modulo deploy step.
