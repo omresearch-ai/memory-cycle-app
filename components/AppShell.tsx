@@ -15,6 +15,7 @@ import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
 import { CollabPanel } from "@/components/panels/CollabPanel";
 import { CalibrationPanel } from "@/components/panels/CalibrationPanel";
 import { BenchmarksPanel } from "@/components/panels/BenchmarksPanel";
+import { MemoPanel } from "@/components/panels/MemoPanel";
 
 export function AppShell() {
   return (
@@ -39,6 +40,7 @@ export function AppShell() {
           <TabsTrigger value="collab">Collab</TabsTrigger>
           <TabsTrigger value="calib">Calibration</TabsTrigger>
           <TabsTrigger value="benchmarks">Benchmarks</TabsTrigger>
+          <TabsTrigger value="memo">Memo</TabsTrigger>
           <TabsTrigger value="viz">Visualizations</TabsTrigger>
           <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
           <TabsTrigger value="pnl">P&L</TabsTrigger>
@@ -64,6 +66,9 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="benchmarks">
           <BenchmarksPanel />
+        </TabsContent>
+        <TabsContent value="memo">
+          <MemoPanel />
         </TabsContent>
         <TabsContent value="viz">
           <VisualizationsPanel />

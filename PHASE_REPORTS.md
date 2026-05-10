@@ -105,3 +105,15 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 138 passing (+9 phase-j).
 
 ---
+
+## Phase K — Comparison & Benchmarking
+
+**Shipped:** Broker Triangulation table (6 brokers + 2 model rows), Consensus Drift charts (MU + SK Hynix FY26 EPS Jan-Apr 2026), Historical Cycles reference table (4 cycles), Peer Cross-Read table (4 peer tickers across EUV / process equipment / advanced packaging / optical).
+
+**Consensus drift trend:** MU FY26 EPS rose from $41 (Jan) → $58 (Apr) post-Davidson/Melius initiations + 2Q FY26 print. SK Hynix FY26 EPS rose from KRW65k → KRW85k post 1Q26 KRW19.17T OP beat.
+
+**Trims (rule d):** K.5 alt-view consensus toggle (sell-side-median scenario partially covers), sortable broker scatter, historical replay animation → all deferred.
+
+**Tests:** 146 passing (+8 phase-k).
+
+---
