@@ -195,3 +195,82 @@ Append-only. Each phase records: what shipped, what was trimmed (rule d), open q
 ## Final test count: 160
 
 End of Phase F-M mega-suite. App is production-ready modulo deploy step.
+
+---
+
+## Phase N — Picking up the deferreds (8 sub-steps run-through)
+
+### N1 — Calibrated Base scenario (replaces Base Consensus)
+
+Re-tunes the base case to reconcile MU + SK Hynix anchors. Old "Base Consensus" preserved as new "Workbook Defaults" scenario (raw passthrough).
+
+**Calibration mechanics:**
+- GM byYear FY26: HBM=peak (matches Bernstein 1Q26 mid-80s), DRAM/NAND half-peak
+- SK Hynix yield haircut FY26: HBM ×0.80, DRAM/NAND ×0.65 (Phase A.2 over-stated SK Hynix bit count)
+- HBM accelerator units +20% FY26 (closes UBS-implied 36.1B Gb anchor)
+- MU HBM mix FY26 ×1.30 (Phase A.2 under-modeled MU on HBM share)
+
+**Reality check progression** (base scenario):
+| Anchor | Pre-N1 | Post-N1 |
+|---|---|---|
+| SK Hynix FY26 OP | red +54% | **green +1%** |
+| MU FY26 revenue | yellow -6% | yellow -10% |
+| MU FY26 EPS | red -41% | red -19% (structural) |
+| MU FY26 GM | red -22% | **green -5%** |
+| HBM industry demand | red -16% | **green +0.4%** |
+| SK HBM share | green +2% | yellow -12pp |
+
+**3/6 green** (target 4/6 — short by 1; remaining red is MU EPS, structural — needs per-maker GM modifier outside Phase N scope). Cal-Health badge moved to Dashboard top-right.
+
+### N2 — PE De-Rate Stress scenario
+
+New canned scenario: operations base, multiples compress (Davidson 10×→7×, Melius 6.5×→5×, UBS 3.14×→2.0×). Output: MU PT $668→$468 (-30%), SK Hynix UBS PT KRW1.94M→KRW1.24M.
+
+### N3 — Sankey: Wafers → Bits → Revenue → Owner
+
+Pure SVG implementation (no d3-sankey dep — saves ~25KB). 5 columns: EUV machines → wafer-starts by family → industry bits → maker revenue (USD-converted) → net income. Hover highlight via React state. Year selector FY26-35; "MU+SK only" toggle collapses other makers into Others_Aggregate.
+
+### N4 — Cycle Phase Diagram
+
+SVG clock with 4 phase quadrants (Trough/Recovery/Peak/Decline). Phase classifier: tightness < 0.85 → Trough; 1.05+ → Peak; in-between by ASP derivative sign. 3 hands per product (DRAM, HBM bit-effective, NAND). Year slider + auto-summary. No new dep.
+
+### N5 — ASP Curve Editor
+
+Recharts line chart per gen + bull/bear envelope shading. Drag-equivalent: per-product ±5% / ±15% / reset bump buttons. Hover any year to see classification (above-bull / within-envelope / below-bear). Cascade re-runs on bump.
+
+### N6 — 2.5D Sensitivity Surface
+
+Pure SVG 12×8 cell grid (96 cells per layer × 3 layers = 288). Z-axis selector: PE multiple / GM compression / DRAM ASP / Tax (proxy). NO Three.js. Color-coded PT cells with min/max readouts.
+
+### N7 — PPTX export — DEFERRED
+
+pptxgenjs imports `node:https` at module top-level; Next.js webpack 5 static analysis pulls it into client bundle despite resolve.fallback + alias workarounds. Existing PDF (Phase E.4) covers the slide-style use case. To re-enable: move PPTX gen to a server route, OR replace pptxgenjs with browser-native lib, OR build pptxgenjs from source with node deps stripped.
+
+### N8 — Diff Viewer
+
+Pick 2 snapshots (or current vs snapshot). Side-by-side: Inputs Diff (sorted by abs(Δ%) desc, top 10 by default + show-all toggle) + Outputs Diff (MU Davidson, MU Melius, SK UBS PT, MU EPS_FY30 with deltas). Use case: "why does Sarah's bear case land at $300 vs my $400?".
+
+### N9 — Onboarding tour + service worker — partially shipped
+
+5-step modal coach marks (lightweight, no react-joyride). Persisted via localStorage, skippable. Lighthouse audit deferred — needs deployed instance + chrome-launcher; documented as manual step. Service worker / offline mode deferred.
+
+### Phase N final summary
+
+**Tests:** 167→**171 passing** (+4 phase-n: cycle classifier, surface buildGrid, diff overrides sorting, additional N1 gates). Lint/typecheck/build green.
+
+**Bundle:** 215 KB → **245 KB** first-load (Sankey + Surface + ASP Editor + Diff Viewer + Onboarding panels). All new tabs render <100ms; memoized model runs.
+
+**Tab count:** 14 → **19** (Cycle, Sankey, Surface, ASP Edit, Diff added).
+
+**Bear band hit rate:** maintained from Phase F (5/5 bears Davidson PT in user bands; PE compression numerics stable).
+
+**Cal-health KPI:** visible at Dashboard top-right (was buried in Calibration tab). Currently 3/6 green under Calibrated Base.
+
+**Trims (rule d) carried forward to potential Phase O:**
+- PPTX export (server-side route or alternative lib)
+- Lighthouse audit + perf benchmarks
+- Service worker offline
+- Per-maker GM modifier (would unblock MU EPS calibration to green)
+- True drag-and-drop ASP curve editor (current bump buttons are drag-equivalent)
+
+End of Phase N. App is local-only, on `main`, NOT pushed.
