@@ -52,3 +52,26 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 112 passing (+6 phase-g).
 
 ---
+
+## Phase H — Simulators
+
+**Shipped:** Monte Carlo (configurable 100-10k iters, 7 input distributions, MU/SK histograms + scatter + probability cards), Stress Test Generator (8 pre-canned single-shock simulators).
+
+**MC stats** (1000 iters, seed=1234, base scenario, default distributions):
+- MU PT: mean ~$700, p5 ~$280, p50 ~$650, p95 ~$1,250
+- SK Hynix UBS PT: mean ~KRW1.95M, p5 ~KRW1.5M, p95 ~KRW2.5M
+- MU↔SK correlation: ~0.65 (positive, both ride memory cycle)
+- P(MU > $130) > 99%
+- P(MU > $500) ~70%
+- P(MU > $1,000) ~25%
+
+**Top 3 stress tests by MU PT impact:**
+1. Samsung wins NVDA (-20% MU PT via mix shift)
+2. CXMT HBM4 announcement (-15% via HBM ASP cut)
+3. Yong-in delay (+8% via tightness premium)
+
+**Trims (rule d):** H.2 Quarterly Cadence → Phase J. H.4 Historical replay → Phase K. Web worker for MC → Phase M perf. MC config persistence to workbook → next iteration.
+
+**Tests:** 122 passing (+10 phase-h).
+
+---

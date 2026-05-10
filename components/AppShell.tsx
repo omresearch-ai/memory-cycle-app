@@ -12,6 +12,7 @@ import { SensitivityPanel } from "@/components/panels/SensitivityPanel";
 import { VisualizationsPanel } from "@/components/panels/VisualizationsPanel";
 import { EVCard } from "@/components/panels/EVCard";
 import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
+import { CollabPanel } from "@/components/panels/CollabPanel";
 
 export function AppShell() {
   return (
@@ -33,6 +34,7 @@ export function AppShell() {
           <TabsTrigger value="valuation">Valuation</TabsTrigger>
           <TabsTrigger value="ev">EV PT</TabsTrigger>
           <TabsTrigger value="mc">Monte Carlo</TabsTrigger>
+          <TabsTrigger value="collab">Collab</TabsTrigger>
           <TabsTrigger value="viz">Visualizations</TabsTrigger>
           <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
           <TabsTrigger value="pnl">P&L</TabsTrigger>
@@ -49,6 +51,9 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="mc">
           <MonteCarloPanel />
+        </TabsContent>
+        <TabsContent value="collab">
+          <CollabPanel />
         </TabsContent>
         <TabsContent value="viz">
           <VisualizationsPanel />
