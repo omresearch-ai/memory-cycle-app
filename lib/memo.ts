@@ -4,6 +4,7 @@
 import { runModel } from "@/lib/model";
 import { buildInputs, type UIOverrides } from "@/lib/store";
 import { SCENARIO_CARDS, SCENARIO_THESIS } from "@/data/presets";
+import { CURRENT_PRICES } from "@/data/constants";
 import type { ScenarioId } from "@/lib/types";
 
 export function generateMemo(
@@ -33,13 +34,15 @@ export function generateMemo(
   const fmtPT = (n: number) =>
     cur === "USD" ? `$${n.toFixed(0)}` : `KRW${(n / 1000).toFixed(0)}k`;
 
-  const epsCurrent = ticker === "MU" ? "$130" : "KRW1,070k";
+  const epsCurrent = ticker === "MU"
+    ? `$${CURRENT_PRICES.MU_USD}`
+    : `KRW${(CURRENT_PRICES.SK_HYNIX_KRW / 1000).toFixed(0)}k`;
 
   // Pick canonical PT for headline
   const headlinePT = ticker === "MU" ? muD : skU;
   const upside = ticker === "MU"
-    ? (((headlinePT?.pt ?? 0) / 130) - 1) * 100
-    : (((headlinePT?.pt ?? 0) / 1_070_000) - 1) * 100;
+    ? (((headlinePT?.pt ?? 0) / CURRENT_PRICES.MU_USD) - 1) * 100
+    : (((headlinePT?.pt ?? 0) / CURRENT_PRICES.SK_HYNIX_KRW) - 1) * 100;
 
   return `# ${ticker} — ${card.title}, ${date}
 

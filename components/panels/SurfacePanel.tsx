@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppStore } from "@/lib/store";
 import { runModel } from "@/lib/model";
 import { buildInputs } from "@/lib/store";
+import { CURRENT_PRICES } from "@/data/constants";
 import type { ScenarioId } from "@/lib/types";
 
 // Phase N6 — 2.5D Sensitivity Surface. Three contour plots (low/mid/high z)
@@ -88,12 +89,15 @@ function buildGrid(
 }
 
 function ptColor(pt: number): string {
-  if (pt < 200) return "#fee2e2";
-  if (pt < 400) return "#fef3c7";
-  if (pt < 600) return "#d1fae5";
-  if (pt < 800) return "#a7f3d0";
-  if (pt < 1100) return "#86efac";
-  if (pt < 1400) return "#4ade80";
+  // Anchored to current MU price ($757). Cells below current = red;
+  // bands above scale to bull-case multiples.
+  const cur = CURRENT_PRICES.MU_USD;
+  if (pt < cur * 0.5) return "#fee2e2";
+  if (pt < cur) return "#fef3c7";
+  if (pt < cur * 1.3) return "#d1fae5";
+  if (pt < cur * 1.6) return "#a7f3d0";
+  if (pt < cur * 2.0) return "#86efac";
+  if (pt < cur * 2.5) return "#4ade80";
   return "#22c55e";
 }
 

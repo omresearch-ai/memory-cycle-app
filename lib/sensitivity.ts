@@ -61,13 +61,15 @@ export function buildSensitivityGrid(
   return grid;
 }
 
-// Color helper: green at high upside, red at downside, neutral around current $130.
+// Color helper: green at high upside, red at downside, neutral around current spot price.
 export function ptColorClass(pt: number, current: number): string {
   const ratio = pt / current;
+  // Re-calibrated 2026-05-10: current MU $757 (was $130). Bull territory
+  // is now ~1.7-2x, super-cycle ~2.5x.
   if (ratio < 1.0) return "bg-red-100/80 text-red-900";
-  if (ratio < 2.0) return "bg-amber-50 text-amber-900";
-  if (ratio < 4.0) return "bg-emerald-50 text-emerald-900";
-  if (ratio < 7.0) return "bg-emerald-100 text-emerald-900";
+  if (ratio < 1.4) return "bg-amber-50 text-amber-900";
+  if (ratio < 2.0) return "bg-emerald-50 text-emerald-900";
+  if (ratio < 2.5) return "bg-emerald-100 text-emerald-900";
   return "bg-emerald-200 text-emerald-950";
 }
 

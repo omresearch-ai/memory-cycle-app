@@ -10,6 +10,7 @@ import {
 import { runMonteCarlo, type MCResult, STRESS_TESTS } from "@/lib/montecarlo";
 import { runModel } from "@/lib/model";
 import { buildInputs, useAppStore } from "@/lib/store";
+import { CURRENT_PRICES } from "@/data/constants";
 
 function buildHistogram(data: Float64Array, bins = 30) {
   const arr = Array.from(data);
@@ -151,8 +152,8 @@ export function MonteCarloPanel() {
 
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div className="border rounded p-2">
-                  <div className="text-muted-foreground">P(MU &gt; $130)</div>
-                  <div className="text-lg font-bold">{(result.stats.probMuOver130 * 100).toFixed(1)}%</div>
+                  <div className="text-muted-foreground">P(MU &gt; ${CURRENT_PRICES.MU_USD})</div>
+                  <div className="text-lg font-bold">{(result.stats.probMuOverCurrent * 100).toFixed(1)}%</div>
                 </div>
                 <div className="border rounded p-2">
                   <div className="text-muted-foreground">P(MU &gt; $500)</div>

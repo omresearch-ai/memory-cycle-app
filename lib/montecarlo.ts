@@ -6,6 +6,7 @@
 
 import { runModel } from "@/lib/model";
 import { buildInputs, type UIOverrides } from "@/lib/store";
+import { CURRENT_PRICES } from "@/data/constants";
 
 // ----- RNG with optional seed --------------------------------------------
 
@@ -87,7 +88,7 @@ export interface MCResult {
     correlation: number;
     probMuOver500: number;
     probMuOver1000: number;
-    probMuOver130: number; // current price
+    probMuOverCurrent: number; // P(MU PT > current spot price)
   };
 }
 
@@ -159,7 +160,7 @@ export function runMonteCarlo(cfg: MCConfig): MCResult {
   const skMean = mean(skPTs);
   const probMuOver500 = Array.from(muPTs).filter((v) => v > 500).length / N;
   const probMuOver1000 = Array.from(muPTs).filter((v) => v > 1000).length / N;
-  const probMuOver130 = Array.from(muPTs).filter((v) => v > 130).length / N;
+  const probMuOverCurrent = Array.from(muPTs).filter((v) => v > CURRENT_PRICES.MU_USD).length / N;
 
   return {
     iterations: N,
@@ -185,7 +186,7 @@ export function runMonteCarlo(cfg: MCConfig): MCResult {
       correlation: corr(muPTs, skPTs),
       probMuOver500,
       probMuOver1000,
-      probMuOver130,
+      probMuOverCurrent,
     },
   };
 }

@@ -95,7 +95,7 @@ export const HISTORICAL_CYCLES: HistoricalCycle[] = [
     peak: "TBD (model: bull = 2030)",
     troughEnd: "TBD",
     aspMagnitude: "HBM +200% YoY; DRAM ASP +60% YoY 1Q26 (Bernstein)",
-    muStockPeak: "MU $130 currently; bull case $1,000+",
+    muStockPeak: "MU $757 currently (2026-05-10); bull case $1,000+",
     catalyst: "NVIDIA accelerator demand → HBM TAM step-change; G3.5 NAND",
   },
 ];

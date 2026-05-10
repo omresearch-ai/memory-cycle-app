@@ -784,7 +784,7 @@ function buildPnLSettingsSheet(wb) {
   }
 }
 
-// FX_Rates — for cross-ticker comparability. KRW/USD ≈ 1,440 per build prompt.
+// FX_Rates — for cross-ticker comparability. KRW/USD ≈ 1,471 (2026-05-10).
 function buildFXSheet(wb) {
   const ws = wb.addWorksheet("FX_Rates");
   ws.columns = [
@@ -793,7 +793,7 @@ function buildFXSheet(wb) {
     { header: "source", key: "source", width: 40 },
   ];
   styleHeader(ws.getRow(1));
-  ws.addRow({ pair: "KRW_per_USD", rate: 1440, source: "Build prompt anchor" });
+  ws.addRow({ pair: "KRW_per_USD", rate: 1471, source: "Spot 2026-05-10 (KRWUSD 0.00068)" });
 }
 
 // Valuation_Refs — current price, shares, framework anchor multipliers.
@@ -812,34 +812,34 @@ function buildValuationRefsSheet(wb) {
   styleHeader(ws.getRow(1));
   const rows = [
     {
-      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      ticker: "MU", maker: "Micron", currency: "USD", price: 757, shares: 1130,
       framework: "davidson_PE_FY30", mult: 10.0,
       source: "Davidson Apr 28 2026: PT $1,000 = 10x EPS_FY30 / 1.331 (3yr disc 10%)",
     },
     {
-      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      ticker: "MU", maker: "Micron", currency: "USD", price: 757, shares: 1130,
       framework: "melius_PE_FY28", mult: 6.5,
       source: "Melius Apr 27 2026: PT $700 = 6.5x EPS_FY28 ($108.32)",
     },
     {
-      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      ticker: "MU", maker: "Micron", currency: "USD", price: 757, shares: 1130,
       framework: "hsbc_PB_NTM", mult: 3.0,
       source: "HSBC Apr 20: PT $750 = 3.0x avg(BVPS_FY27, BVPS_FY28)",
     },
     {
-      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_686_000,
       shares: 728,
       framework: "ubs_PB_NTM", mult: 3.14,
       source: "UBS Apr 23 2026: PT KRW1,800,000 = 3.14x BVPS_FY26",
     },
     {
-      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_686_000,
       shares: 728,
       framework: "bernstein_PE_FY26", mult: 14.0,
       source: "Bernstein Apr 23 2026: PT KRW1,150,000 ~ 14x EPS_FY26 (TTM)",
     },
     {
-      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_686_000,
       shares: 728,
       framework: "bottomsup_PE_FY27", mult: 12.0,
       source: "Bottoms-up: 12x EPS_FY27 (mid-cycle PE)",

@@ -17,6 +17,7 @@ import {
   buildSensitivityGrid,
   ptColorClass,
 } from "@/lib/sensitivity";
+import { CURRENT_PRICES } from "@/data/constants";
 import { cn } from "@/lib/utils";
 
 const ASP_RANGE = [0.6, 0.8, 1.0, 1.2, 1.4, 1.6];
@@ -97,7 +98,7 @@ export function SensitivityPanel() {
                         key={cell.muHbmMult}
                         className={cn(
                           "text-right font-mono font-semibold",
-                          ptColorClass(cell.pt, 130),
+                          ptColorClass(cell.pt, CURRENT_PRICES.MU_USD),
                           dirty && "bg-amber-50/50",
                         )}
                       >
@@ -110,7 +111,7 @@ export function SensitivityPanel() {
             </Table>
           </div>
           <p className="text-[11px] text-muted-foreground mt-2">
-            Color: red &lt; current $130 (downside); amber 1-2× (modest);
+            Color: red &lt; current ${CURRENT_PRICES.MU_USD} (downside); amber 1-2× (modest);
             emerald ≥ 2× (Davidson-bull territory). HBM ASP is the dominant
             driver — top row (0.6× ASP) cuts PT &gt;50% even at +30% MU mix.
           </p>

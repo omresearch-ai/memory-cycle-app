@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppStore } from "@/lib/store";
 import { computeEV } from "@/lib/ev";
+import { CURRENT_PRICES } from "@/data/constants";
 
 export function EVCard() {
   const overrides = useAppStore((s) => s.overrides);
@@ -28,7 +29,7 @@ export function EVCard() {
             <div className="text-xs text-muted-foreground">MU EV PT</div>
             <div className="text-2xl font-bold">${ev.muEV.toFixed(0)}</div>
             <div className="text-[11px] text-muted-foreground">
-              vs $130 = {((ev.muEV / 130 - 1) * 100).toFixed(0)}% upside
+              vs ${CURRENT_PRICES.MU_USD} = {((ev.muEV / CURRENT_PRICES.MU_USD - 1) * 100).toFixed(0)}% upside
             </div>
           </div>
           <div className="border rounded-md p-3 bg-muted/40">
@@ -37,7 +38,7 @@ export function EVCard() {
               KRW{(ev.skEV / 1_000_000).toFixed(2)}M
             </div>
             <div className="text-[11px] text-muted-foreground">
-              vs KRW1,070k = {((ev.skEV / 1_070_000 - 1) * 100).toFixed(0)}% upside
+              vs KRW{(CURRENT_PRICES.SK_HYNIX_KRW / 1000).toFixed(0)}k = {((ev.skEV / CURRENT_PRICES.SK_HYNIX_KRW - 1) * 100).toFixed(0)}% upside
             </div>
           </div>
         </div>

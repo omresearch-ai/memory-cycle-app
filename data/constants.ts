@@ -76,6 +76,17 @@ export const ACCELERATORS = [
 ] as const;
 export type Accelerator = (typeof ACCELERATORS)[number];
 
+// Current market prices (updated 2026-05-10). Used as upside-anchor across
+// MU + SK Hynix valuation frameworks. Workbook Valuation_Refs row.price
+// values mirror these — keep in sync.
+export const CURRENT_PRICES = {
+  MU_USD: 757,
+  SK_HYNIX_KRW: 1_686_000,
+  SAMSUNG_KRW: 268_500,
+  // 1 KRW = 0.00068 USD → 1 USD ≈ 1,471 KRW.
+  KRW_PER_USD: 1471,
+} as const;
+
 // EUV tools per GW of capacity (Davidson).
 export const EUV_TOOLS_PER_GW = 3.5;
 

@@ -2059,14 +2059,14 @@ export const DEFAULT_INPUTS: ModelInputs = {
       }
     },
     "fx": {
-      "krwPerUsd": 1440
+      "krwPerUsd": 1471
     },
     "valuationRefs": [
       {
         "ticker": "MU",
         "maker": "Micron",
         "currency": "USD",
-        "currentPrice": 130,
+        "currentPrice": 757,
         "sharesOutstanding": 1130,
         "frameworks": [
           {
@@ -2087,7 +2087,7 @@ export const DEFAULT_INPUTS: ModelInputs = {
         "ticker": "SK_Hynix",
         "maker": "SK_Hynix",
         "currency": "KRW",
-        "currentPrice": 1070000,
+        "currentPrice": 1686000,
         "sharesOutstanding": 728,
         "frameworks": [
           {

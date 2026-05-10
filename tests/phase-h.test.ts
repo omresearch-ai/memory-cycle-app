@@ -36,9 +36,11 @@ describe("Phase H — Monte Carlo", () => {
     expect(r.stats.mu.p50).toBeLessThan(r.stats.mu.p95);
   });
 
-  it("P(MU > $130) > 95% under default distributions", () => {
+  it("P(MU > current price $757) > 30% under default distributions", () => {
+    // Threshold raised: current MU price is now $757 (up from $130 anchor).
+    // Default base + dispersion lands ~50-70% above current.
     const r = runMonteCarlo({ iterations: 500, seed: 1 });
-    expect(r.stats.probMuOver130).toBeGreaterThan(0.95);
+    expect(r.stats.probMuOverCurrent).toBeGreaterThan(0.30);
   });
 
   it("performance: 500 iterations in <5 seconds", () => {

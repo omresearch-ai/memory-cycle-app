@@ -226,9 +226,9 @@ function applyCalibratedBase(input: ModelInputs): ModelInputs {
   //    for SK Hynix), NAND ×0.65 same logic.
   const skY = next.supply.yields.SK_Hynix[2026];
   next.supply.yields.SK_Hynix[2026] = {
-    DRAM_ex_HBM: skY.DRAM_ex_HBM * 0.65,
+    DRAM_ex_HBM: skY.DRAM_ex_HBM * 0.62,
     HBM: skY.HBM * 0.80,
-    NAND: skY.NAND * 0.65,
+    NAND: skY.NAND * 0.62,
   };
   // 3) HBM accelerator units +20% FY26 — closes UBS industry HBM
   //    bit-ship anchor (model raw 30.2B → 36.2B, matches UBS-implied 36.1B).

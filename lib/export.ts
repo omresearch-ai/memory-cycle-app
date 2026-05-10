@@ -17,7 +17,7 @@ import { buildInputs, type UIOverrides } from "@/lib/store";
 import { buildSensitivityGrid } from "@/lib/sensitivity";
 import { SCENARIO_THESIS } from "@/data/presets";
 import type { ModelOutputs, ScenarioId } from "@/lib/types";
-import { HBM_GENS, MAKERS, PRODUCTS, YEARS } from "@/data/constants";
+import { HBM_GENS, MAKERS, PRODUCTS, YEARS, CURRENT_PRICES } from "@/data/constants";
 
 const SCENARIOS: ScenarioId[] = [
   "davidson-bull",
@@ -101,12 +101,12 @@ function buildSummarySheet(
     { kpi: "MU PT — Davidson FY30 (10×/1.331)", value: `$${muD?.pt.toFixed(0) ?? "—"}`, ctx: "Davidson Apr 28 2026 anchor: $1,000" },
     { kpi: "MU PT — Melius FY28 (6.5×)",         value: `$${muM?.pt.toFixed(0) ?? "—"}`, ctx: "Melius Apr 27 2026 anchor: $700" },
     { kpi: "MU PT — HSBC NTM P/B (3.0×)",        value: `$${muH?.pt.toFixed(0) ?? "—"}`, ctx: "HSBC Apr 20 2026 anchor: $750" },
-    { kpi: "MU upside vs current $130",          value: `${(((muD?.pt ?? 0) / 130 - 1) * 100).toFixed(0)}%`, ctx: "Davidson framework" },
+    { kpi: `MU upside vs current $${CURRENT_PRICES.MU_USD}`, value: `${(((muD?.pt ?? 0) / CURRENT_PRICES.MU_USD - 1) * 100).toFixed(0)}%`, ctx: "Davidson framework" },
     { kpi: "", value: "", ctx: "" },
     { kpi: "SK Hynix PT — UBS NTM P/B (3.14×)",  value: `KRW${((skU?.pt ?? 0) / 1000).toFixed(0)}k`, ctx: "UBS Apr 23 2026 anchor: KRW1,800k" },
     { kpi: "SK Hynix PT — Bernstein PE_FY26 (14×)", value: `KRW${((skB?.pt ?? 0) / 1000).toFixed(0)}k`, ctx: "Bernstein Apr 23 2026 anchor: KRW1,150k" },
     { kpi: "SK Hynix PT — Bottoms-up PE_FY27 (12×)", value: `KRW${((skBU?.pt ?? 0) / 1000).toFixed(0)}k`, ctx: "Mid-cycle PE × FY27 EPS" },
-    { kpi: "SK Hynix upside vs current KRW1,070k", value: `${(((skU?.pt ?? 0) / 1_070_000 - 1) * 100).toFixed(0)}%`, ctx: "UBS framework" },
+    { kpi: `SK Hynix upside vs current KRW${(CURRENT_PRICES.SK_HYNIX_KRW / 1000).toFixed(0)}k`, value: `${(((skU?.pt ?? 0) / CURRENT_PRICES.SK_HYNIX_KRW - 1) * 100).toFixed(0)}%`, ctx: "UBS framework" },
     { kpi: "", value: "", ctx: "" },
     { kpi: "FY26 HBM bit-effective tightness", value: tightness26.toFixed(2), ctx: "Melius: HBM CY26 sold out (>1 = tight)" },
     { kpi: "MU FY30 revenue", value: `$${(out.pnl.perMaker.Micron.revenueTotal[2030] / 1000).toFixed(1)}B`, ctx: "Davidson FY30 anchor $393B (bull)" },
@@ -189,7 +189,7 @@ function buildSensitivitySheet(
   }
   ws.addRow([]);
   ws.addRow(["Cell values are MU PT in USD via Davidson framework (10× EPS_FY30 / 1.331)."]);
-  ws.addRow(["Color: red < $130; emerald ≥ $260 (2x); deep green ≥ $520 (4x)."]);
+  ws.addRow([`Color: red < $${CURRENT_PRICES.MU_USD}; emerald ≥ $${(CURRENT_PRICES.MU_USD * 2).toFixed(0)} (2x); deep green ≥ $${(CURRENT_PRICES.MU_USD * 4).toFixed(0)} (4x).`]);
 }
 
 function buildInputsSheet(

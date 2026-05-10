@@ -293,7 +293,7 @@ async function main() {
   }
 
   // ---- FX_Rates (Phase C) ----
-  let krwPerUsd = 1440;
+  let krwPerUsd = 1471;
   {
     const ws = wb.getWorksheet("FX_Rates");
     ws.eachRow({ includeEmpty: false }, (row, idx) => {

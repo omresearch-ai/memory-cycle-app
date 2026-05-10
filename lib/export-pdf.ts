@@ -12,7 +12,7 @@ import { buildInputs, type UIOverrides } from "@/lib/store";
 import { buildSensitivityGrid } from "@/lib/sensitivity";
 import { SCENARIO_THESIS } from "@/data/presets";
 import type { ModelOutputs, ScenarioId } from "@/lib/types";
-import { HBM_GENS, YEARS } from "@/data/constants";
+import { HBM_GENS, YEARS, CURRENT_PRICES } from "@/data/constants";
 
 const SCENARIOS: ScenarioId[] = [
   "davidson-bull",
@@ -126,16 +126,16 @@ function buildPage1Summary(p: Page, active: ScenarioId, out: ModelOutputs) {
       ["MU PT — Melius FY28", `$${muM?.pt.toFixed(0)}`, "$700 (Apr 27 2026)"],
       ["MU PT — HSBC NTM P/B", `$${muH?.pt.toFixed(0)}`, "$750 (Apr 20 2026)"],
       [
-        "MU upside vs $130",
-        `${(((muD?.pt ?? 0) / 130 - 1) * 100).toFixed(0)}%`,
+        `MU upside vs $${CURRENT_PRICES.MU_USD}`,
+        `${(((muD?.pt ?? 0) / CURRENT_PRICES.MU_USD - 1) * 100).toFixed(0)}%`,
         "Davidson framework",
       ],
       ["SK Hynix PT — UBS P/B NTM", fmtKRW(skU?.pt ?? 0), "KRW1,800k (Apr 23 2026)"],
       ["SK Hynix PT — Bernstein FY26", fmtKRW(skB?.pt ?? 0), "KRW1,150k (Apr 23 2026)"],
       ["SK Hynix PT — Bottoms-up FY27", fmtKRW(skBU?.pt ?? 0), "12× FY27 EPS"],
       [
-        "SK Hynix upside vs KRW1,070k",
-        `${(((skU?.pt ?? 0) / 1_070_000 - 1) * 100).toFixed(0)}%`,
+        `SK Hynix upside vs KRW${(CURRENT_PRICES.SK_HYNIX_KRW / 1000).toFixed(0)}k`,
+        `${(((skU?.pt ?? 0) / CURRENT_PRICES.SK_HYNIX_KRW - 1) * 100).toFixed(0)}%`,
         "UBS framework",
       ],
       ["FY26 HBM bit-effective tightness", tightness26.toFixed(2), "Melius: HBM CY26 sold out"],
@@ -203,7 +203,7 @@ function buildPage2Sensitivity(
       const v = Number(txt.replace(/[^0-9.]/g, ""));
       if (v >= 520) d.cell.styles.fillColor = [200, 240, 200];
       else if (v >= 260) d.cell.styles.fillColor = [232, 245, 232];
-      else if (v < 130) d.cell.styles.fillColor = [250, 220, 220];
+      else if (v < CURRENT_PRICES.MU_USD) d.cell.styles.fillColor = [250, 220, 220];
       else d.cell.styles.fillColor = [255, 245, 220];
     },
   });

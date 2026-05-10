@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { useOutputs, useAppStore, buildInputs } from "@/lib/store";
 import { runModel } from "@/lib/model";
+import { CURRENT_PRICES } from "@/data/constants";
 import type { ScenarioId } from "@/lib/types";
 
 const SCENARIO_LABEL: Record<ScenarioId, string> = {
@@ -81,12 +82,12 @@ export function ValuationPanel() {
               <TableRow>
                 <TableHead>Framework</TableHead>
                 <TableHead className="text-right">PT</TableHead>
-                <TableHead className="text-right">vs $130</TableHead>
+                <TableHead className="text-right">vs ${CURRENT_PRICES.MU_USD}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {muRefs.map((r) => {
-                const upside = r.pt / 130 - 1;
+                const upside = r.pt / CURRENT_PRICES.MU_USD - 1;
                 return (
                   <TableRow key={r.framework}>
                     <TableCell className="font-mono">
@@ -117,12 +118,12 @@ export function ValuationPanel() {
                 <TableHead>Framework</TableHead>
                 <TableHead className="text-right">PT (KRW)</TableHead>
                 <TableHead className="text-right">PT (USD)</TableHead>
-                <TableHead className="text-right">vs KRW1,070k</TableHead>
+                <TableHead className="text-right">vs KRW{(CURRENT_PRICES.SK_HYNIX_KRW / 1000).toFixed(0)}k</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {skRefs.map((r) => {
-                const upside = r.pt / 1_070_000 - 1;
+                const upside = r.pt / CURRENT_PRICES.SK_HYNIX_KRW - 1;
                 return (
                   <TableRow key={r.framework}>
                     <TableCell className="font-mono">

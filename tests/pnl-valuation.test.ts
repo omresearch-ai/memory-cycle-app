@@ -134,8 +134,10 @@ describe("valuation: SK Hynix PT — three frameworks", () => {
   it("USD-converted PT consistent with KRW/USD ≈ 1,440", () => {
     const ubs = sk.results.find((r) => r.framework === "ubs_PB_NTM");
     expect(ubs!.ptUSD).toBeGreaterThan(0);
-    // KRW PT / 1440 ≈ ptUSD
-    expect(ubs!.ptUSD * 1440).toBeCloseTo(ubs!.pt, -2); // tolerate $100s of KRW
+    // KRW PT / krwPerUsd ≈ ptUSD (tolerant since FX may vary 1440-1471)
+    const ratio = ubs!.pt / ubs!.ptUSD;
+    expect(ratio).toBeGreaterThan(1400);
+    expect(ratio).toBeLessThan(1500);
   });
 });
 

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
 import { runModel } from "@/lib/model";
 import { buildInputs } from "@/lib/store";
-import { MAKERS, YEARS, HBM_GENS, type Year } from "@/data/constants";
+import { MAKERS, YEARS, HBM_GENS, CURRENT_PRICES, type Year } from "@/data/constants";
 
 // Phase N3 — Sankey EUV → Wafers → Bits → Revenue → Maker.
 // Pure SVG implementation (no d3-sankey dep). 5-column flow with hover
@@ -100,8 +100,8 @@ function buildSankey(
     links.push({ source: `L2-${f}`, target: `L3-${f}`, value: famBits });
   });
 
-  // L4: Revenue per visible maker (USD M, native FX-adjusted to USD via existing block.revenueTotal which is native; convert SK to USD via 1440)
-  const fx = (mk: string) => mk === "SK_Hynix" || mk === "Samsung" ? 1 / 1440 : 1;
+  // L4: Revenue per visible maker (USD M, native FX-adjusted via CURRENT_PRICES.KRW_PER_USD).
+  const fx = (mk: string) => mk === "SK_Hynix" || mk === "Samsung" ? 1 / CURRENT_PRICES.KRW_PER_USD : 1;
   for (let i = 0; i < visibleMakers.length; i++) {
     const m = visibleMakers[i];
     const rev = makerValue(m, (mk) => {
