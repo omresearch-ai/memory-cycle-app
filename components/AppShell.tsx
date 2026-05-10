@@ -21,6 +21,8 @@ import { ASPCurveEditor } from "@/components/panels/ASPCurveEditor";
 import { SurfacePanel } from "@/components/panels/SurfacePanel";
 import { DiffViewer } from "@/components/panels/DiffViewer";
 import { OnboardingTour } from "@/components/panels/OnboardingTour";
+import { CadencePanel } from "@/components/panels/CadencePanel";
+import { TrackersPanel } from "@/components/panels/TrackersPanel";
 import { BenchmarksPanel } from "@/components/panels/BenchmarksPanel";
 import { MemoPanel } from "@/components/panels/MemoPanel";
 
@@ -50,6 +52,8 @@ export function AppShell() {
           <TabsTrigger value="mc">Monte Carlo</TabsTrigger>
           <TabsTrigger value="collab">Collab</TabsTrigger>
           <TabsTrigger value="calib">Calibration</TabsTrigger>
+          <TabsTrigger value="cadence">Cadence</TabsTrigger>
+          <TabsTrigger value="trackers">Trackers</TabsTrigger>
           <TabsTrigger value="benchmarks">Benchmarks</TabsTrigger>
           <TabsTrigger value="memo">Memo</TabsTrigger>
           <TabsTrigger value="cycle">Cycle</TabsTrigger>
@@ -79,6 +83,12 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="calib">
           <CalibrationPanel />
+        </TabsContent>
+        <TabsContent value="cadence">
+          <CadencePanel />
+        </TabsContent>
+        <TabsContent value="trackers">
+          <TrackersPanel />
         </TabsContent>
         <TabsContent value="benchmarks">
           <BenchmarksPanel />

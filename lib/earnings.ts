@@ -201,3 +201,46 @@ export function detectSurprise(
     severity: Math.abs(delta) > 0.20 ? "major" : "minor",
   };
 }
+
+// Phase O6 — surprise → auto-comment hook. Composes a comment body
+// suggesting likely cause given current scenario context.
+export function composeSurpriseComment(
+  s: Surprise,
+  activeScenario: string,
+): { targetRef: string; text: string } {
+  const direction = s.deltaPct > 0 ? "beat" : "miss";
+  const magnitude = `${(s.deltaPct * 100).toFixed(1)}%`;
+  const cause = inferCause(s, activeScenario);
+  const text = `Surprise (${s.severity}) detected on ${s.ticker} ${s.quarter}: ${s.metric} ${direction} model by ${magnitude} (model ${s.modelValue.toFixed(2)}, actual ${s.actualValue.toFixed(2)}). Likely cause: ${cause}. @team please review.`;
+  return {
+    targetRef: `earnings:${s.ticker}:${s.quarter}:${s.metric}`,
+    text,
+  };
+}
+
+function inferCause(s: Surprise, scenario: string): string {
+  // Simple scenario-aware reasoning. Real version would walk the model
+  // sensitivities to find the most-likely-mover.
+  const isBear = scenario.startsWith("bear-");
+  const isBull = scenario === "davidson-bull" || scenario === "melius-aggressive" || scenario === "super-cycle";
+  const direction = s.deltaPct > 0 ? "beat" : "miss";
+  if (s.metric === "Revenue" && direction === "beat") {
+    return isBear
+      ? "DRAM/HBM ASP held better than bear scenario assumed; consider scenario uplift"
+      : "Bit shipments + ASP exceeded forecast; HBM mix likely richer than modeled";
+  }
+  if (s.metric === "GM%" && direction === "miss") {
+    return "GM compression more severe than scenario assumed; check yield assumptions";
+  }
+  if (s.metric === "EPS" && direction === "beat") {
+    return isBear
+      ? "Either GM or revenue stronger than bear modeled — scenario may be too pessimistic"
+      : "Operational leverage exceeded forecast; may signal cycle peak earlier than expected";
+  }
+  if (s.metric === "EPS" && direction === "miss") {
+    return isBull
+      ? "Bull scenario over-states either GM expansion or HBM share"
+      : "Operating leverage below forecast; verify OpEx and tax assumptions";
+  }
+  return "Drill into family-level revenue + GM splits to identify driver";
+}
