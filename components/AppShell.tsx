@@ -1,0 +1,62 @@
+"use client";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScenarioToolbar } from "@/components/panels/ScenarioToolbar";
+import { SupplyPanel } from "@/components/panels/SupplyPanel";
+import { DemandPanel } from "@/components/panels/DemandPanel";
+import { BalancePanel } from "@/components/panels/BalancePanel";
+import { ASPPanel } from "@/components/panels/ASPPanel";
+import { PnLPanel } from "@/components/panels/PnLPanel";
+import { ValuationPanel } from "@/components/panels/ValuationPanel";
+import { SensitivityPanel } from "@/components/panels/SensitivityPanel";
+
+export function AppShell() {
+  return (
+    <main className="container py-6 space-y-4">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Memory Cycle Model
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          MU + SK Hynix bottoms-up supply / demand / ASP / valuation. Anchored
+          to Davidson, UBS, Bernstein, Melius, JPM, HSBC.
+        </p>
+      </header>
+
+      <ScenarioToolbar />
+
+      <Tabs defaultValue="valuation">
+        <TabsList className="flex-wrap h-auto">
+          <TabsTrigger value="valuation">Valuation</TabsTrigger>
+          <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
+          <TabsTrigger value="pnl">P&L</TabsTrigger>
+          <TabsTrigger value="asp">ASP</TabsTrigger>
+          <TabsTrigger value="balance">Balance</TabsTrigger>
+          <TabsTrigger value="demand">Demand</TabsTrigger>
+          <TabsTrigger value="supply">Supply</TabsTrigger>
+        </TabsList>
+        <TabsContent value="valuation">
+          <ValuationPanel />
+        </TabsContent>
+        <TabsContent value="sensitivity">
+          <SensitivityPanel />
+        </TabsContent>
+        <TabsContent value="pnl">
+          <PnLPanel />
+        </TabsContent>
+        <TabsContent value="asp">
+          <ASPPanel />
+        </TabsContent>
+        <TabsContent value="balance">
+          <BalancePanel />
+        </TabsContent>
+        <TabsContent value="demand">
+          <DemandPanel />
+        </TabsContent>
+        <TabsContent value="supply">
+          <SupplyPanel />
+        </TabsContent>
+      </Tabs>
+    </main>
+  );
+}
