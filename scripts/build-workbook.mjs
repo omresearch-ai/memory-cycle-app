@@ -591,6 +591,243 @@ function buildBitTradeRatioSheet(wb) {
   }
 }
 
+// ============================================================================
+// Phase C — ASP + P&L + Valuation sheets
+// ============================================================================
+//
+// ASP_Path: base-case ASPs per product per year, USD/Gb. Cycle-aware:
+//   peaks FY26-27 (DRAM/NAND riding Bernstein +2.8x/+3.5x cycle), normalizes
+//   through FY30, then sustained. HBM4 anchored to Davidson FY27 $2.69/Gb
+//   then +5%/yr after FY30. HBM4E anchored to UBS +50% premium vs HBM4.
+
+const ASP_PATH = {
+  // FY26..FY35 in USD/Gb
+  DRAM_ex_HBM: [1.10, 0.95, 0.78, 0.60, 0.45, 0.42, 0.40, 0.38, 0.36, 0.34],
+  HBM3:        [2.30, 1.95, 1.65, 1.50, 1.40, 1.30, 1.20, 1.10, 1.00, 0.90],
+  HBM3E:       [2.30, 1.95, 1.65, 1.50, 1.40, 1.30, 1.20, 1.10, 1.00, 0.90],
+  HBM4:        [2.69, 2.69, 2.65, 2.55, 2.50, 2.55, 2.60, 2.65, 2.70, 2.75],
+  HBM4E:       [4.00, 4.00, 3.80, 3.65, 3.50, 3.40, 3.30, 3.25, 3.20, 3.15],
+  HBM5:        [5.50, 5.50, 5.50, 5.50, 4.50, 4.30, 4.10, 4.00, 3.90, 3.80],
+  NAND:        [0.040, 0.032, 0.025, 0.022, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013],
+};
+
+const PRODUCTS_FOR_ASP = [
+  "DRAM_ex_HBM", "HBM3", "HBM3E", "HBM4", "HBM4E", "HBM5", "NAND",
+];
+
+function buildASPPathSheet(wb) {
+  const ws = wb.addWorksheet("ASP_Path");
+  ws.columns = [
+    { header: "product", key: "product", width: 14 },
+    ...YEARS.map((y) => ({ header: String(y), key: String(y), width: 9 })),
+    { header: "unit", key: "unit", width: 8 },
+    { header: "source", key: "source", width: 60 },
+  ];
+  styleHeader(ws.getRow(1));
+  const sources = {
+    DRAM_ex_HBM: "Cycle peak FY26-27 (Bernstein +2.8x); normalize FY30",
+    HBM3: "Hopper LTA; -15% YoY decline (legacy)",
+    HBM3E: "$2.30/Gb FY26 → -10-20% YoY (Bernstein/JPM, LTAs)",
+    HBM4: "$2.69/Gb FY27 (Davidson FY30 anchor); cycle softens FY28-30, +5%/yr from FY31",
+    HBM4E: "+50% premium vs HBM4 (UBS Apr 23 2026)",
+    HBM5: "$5.50/Gb placeholder FY30+ (Bernstein), softens late",
+    NAND: "$0.22/8Gb Davidson FY30 anchor; cycle peak FY26-27",
+  };
+  for (const p of PRODUCTS_FOR_ASP) {
+    const row = { product: p, unit: "USD/Gb", source: sources[p] };
+    YEARS.forEach((y, i) => (row[String(y)] = ASP_PATH[p][i]));
+    ws.addRow(row);
+  }
+}
+
+// GM_by_Family — base-case gross margin per family. Scenario presets
+// override these per scenario (bull lifts to peak, bear compresses).
+//   HBM 80% base (peak 88-92% per Bernstein 1Q26 SK Hynix DRAM mid-80s
+//     observed; sustained 75-82%).
+//   DRAM ex-HBM 55% base (peak 75-80% / sustained 45-50%).
+//   NAND 40% base (peak 60-65% per SK Hynix 1Q26 ~60%; sustained 30-35%).
+
+const GM_BY_FAMILY = {
+  HBM:         { base: 0.80, peak: 0.90, sustained: 0.72 },
+  DRAM_ex_HBM: { base: 0.55, peak: 0.78, sustained: 0.45 },
+  NAND:        { base: 0.40, peak: 0.60, sustained: 0.28 },
+};
+
+function buildGMByFamilySheet(wb) {
+  const ws = wb.addWorksheet("GM_by_Family");
+  ws.columns = [
+    { header: "family", key: "family", width: 14 },
+    { header: "base", key: "base", width: 8 },
+    { header: "peak", key: "peak", width: 8 },
+    { header: "sustained", key: "sustained", width: 10 },
+    { header: "source", key: "source", width: 50 },
+  ];
+  styleHeader(ws.getRow(1));
+  const sources = {
+    HBM: "Bernstein 1Q26 SK Hynix DRAM mid-80s; HBM premium",
+    DRAM_ex_HBM: "Cycle peak/sustained band, Bernstein/UBS",
+    NAND: "SK Hynix 1Q26 ~60% peak; cycle bottom 30%",
+  };
+  for (const fam of FAMILIES) {
+    const m = GM_BY_FAMILY[fam];
+    ws.addRow({
+      family: fam,
+      base: m.base,
+      peak: m.peak,
+      sustained: m.sustained,
+      source: sources[fam],
+    });
+  }
+}
+
+// PnL_Settings — per-maker. Currencies: USD for Micron; KRW for SK Hynix
+// and Samsung. Diluted shares per Davidson/UBS public filings.
+//
+// MU FY26 1130M → FY27 1090M reflects the Davidson/Melius FY27 buyback
+// geometry, recovering to ~1149M by FY30 as comp dilution catches up.
+// SK Hynix 728M flat (UBS NTM P/B uses 728M shares outstanding).
+// Samsung Electronics ~6,803M diluted shares (memory segment is a slice).
+
+const PNL_SETTINGS = {
+  // shares array is FY26..FY35 in millions
+  Micron: {
+    currency: "USD",
+    opex_pct: 0.07,
+    tax_rate: 0.15,
+    shares: [1130, 1090, 1100, 1120, 1149, 1170, 1180, 1180, 1180, 1180],
+    initial_BVPS: 75.0, // USD/share, FY26 starting book per share
+    source: "Davidson Apr 28 2026: FY30 1149M sh, OpEx 7%, tax 15%",
+  },
+  SK_Hynix: {
+    currency: "KRW",
+    opex_pct: 0.08,
+    tax_rate: 0.22,
+    shares: [728, 728, 728, 728, 728, 728, 728, 728, 728, 728],
+    initial_BVPS: 490_000, // KRW/share
+    source: "UBS Apr 23 2026: 728M sh; tax 22% implied",
+  },
+  Samsung: {
+    currency: "KRW",
+    opex_pct: 0.12,
+    tax_rate: 0.18,
+    shares: [6803, 6803, 6803, 6803, 6803, 6803, 6803, 6803, 6803, 6803],
+    initial_BVPS: 75_000, // KRW/share (memory-attributed slice; informational)
+    source: "Samsung Electronics: ~6803M diluted; memory segment OpEx 12%",
+  },
+  // Other makers — used for revenue completeness; no valuation computed.
+  CXMT: {
+    currency: "USD", opex_pct: 0.15, tax_rate: 0.10,
+    shares: Array(10).fill(1000), initial_BVPS: 0,
+    source: "Placeholder — no public valuation",
+  },
+  YMTC: {
+    currency: "USD", opex_pct: 0.15, tax_rate: 0.10,
+    shares: Array(10).fill(1000), initial_BVPS: 0,
+    source: "Placeholder — no public valuation",
+  },
+  Kioxia_Sandisk: {
+    currency: "USD", opex_pct: 0.10, tax_rate: 0.20,
+    shares: Array(10).fill(1000), initial_BVPS: 0,
+    source: "Placeholder — combined Kioxia+Sandisk; no detailed valuation",
+  },
+  Others: {
+    currency: "USD", opex_pct: 0.12, tax_rate: 0.18,
+    shares: Array(10).fill(1000), initial_BVPS: 0,
+    source: "Placeholder — aggregated tail",
+  },
+};
+
+function buildPnLSettingsSheet(wb) {
+  const ws = wb.addWorksheet("PnL_Settings");
+  ws.columns = [
+    { header: "maker", key: "maker", width: 18 },
+    { header: "currency", key: "currency", width: 10 },
+    { header: "opex_pct", key: "opex_pct", width: 10 },
+    { header: "tax_rate", key: "tax_rate", width: 10 },
+    ...YEARS.map((y) => ({ header: `sh_${y}`, key: `sh_${y}`, width: 9 })),
+    { header: "initial_BVPS", key: "bvps", width: 14 },
+    { header: "source", key: "source", width: 60 },
+  ];
+  styleHeader(ws.getRow(1));
+  for (const maker of MAKERS) {
+    const s = PNL_SETTINGS[maker];
+    const row = {
+      maker,
+      currency: s.currency,
+      opex_pct: s.opex_pct,
+      tax_rate: s.tax_rate,
+      bvps: s.initial_BVPS,
+      source: s.source,
+    };
+    YEARS.forEach((y, i) => (row[`sh_${y}`] = s.shares[i]));
+    ws.addRow(row);
+  }
+}
+
+// FX_Rates — for cross-ticker comparability. KRW/USD ≈ 1,440 per build prompt.
+function buildFXSheet(wb) {
+  const ws = wb.addWorksheet("FX_Rates");
+  ws.columns = [
+    { header: "pair", key: "pair", width: 14 },
+    { header: "rate", key: "rate", width: 10 },
+    { header: "source", key: "source", width: 40 },
+  ];
+  styleHeader(ws.getRow(1));
+  ws.addRow({ pair: "KRW_per_USD", rate: 1440, source: "Build prompt anchor" });
+}
+
+// Valuation_Refs — current price, shares, framework anchor multipliers.
+function buildValuationRefsSheet(wb) {
+  const ws = wb.addWorksheet("Valuation_Refs");
+  ws.columns = [
+    { header: "ticker", key: "ticker", width: 12 },
+    { header: "maker", key: "maker", width: 14 },
+    { header: "currency", key: "currency", width: 10 },
+    { header: "current_price", key: "price", width: 14 },
+    { header: "shares_o", key: "shares", width: 10 },
+    { header: "framework", key: "framework", width: 16 },
+    { header: "multiplier", key: "mult", width: 10 },
+    { header: "source", key: "source", width: 60 },
+  ];
+  styleHeader(ws.getRow(1));
+  const rows = [
+    {
+      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      framework: "davidson_PE_FY30", mult: 10.0,
+      source: "Davidson Apr 28 2026: PT $1,000 = 10x EPS_FY30 / 1.331 (3yr disc 10%)",
+    },
+    {
+      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      framework: "melius_PE_FY28", mult: 6.5,
+      source: "Melius Apr 27 2026: PT $700 = 6.5x EPS_FY28 ($108.32)",
+    },
+    {
+      ticker: "MU", maker: "Micron", currency: "USD", price: 130, shares: 1130,
+      framework: "hsbc_PB_NTM", mult: 3.0,
+      source: "HSBC Apr 20: PT $750 = 3.0x avg(BVPS_FY27, BVPS_FY28)",
+    },
+    {
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      shares: 728,
+      framework: "ubs_PB_NTM", mult: 3.14,
+      source: "UBS Apr 23 2026: PT KRW1,800,000 = 3.14x BVPS_FY26",
+    },
+    {
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      shares: 728,
+      framework: "bernstein_PE_FY26", mult: 14.0,
+      source: "Bernstein Apr 23 2026: PT KRW1,150,000 ~ 14x EPS_FY26 (TTM)",
+    },
+    {
+      ticker: "SK_Hynix", maker: "SK_Hynix", currency: "KRW", price: 1_070_000,
+      shares: 728,
+      framework: "bottomsup_PE_FY27", mult: 12.0,
+      source: "Bottoms-up: 12x EPS_FY27 (mid-cycle PE)",
+    },
+  ];
+  for (const r of rows) ws.addRow(r);
+}
+
 async function main() {
   const wb = new ExcelJS.Workbook();
   wb.creator = "memory-cycle-app build-workbook";
@@ -605,6 +842,12 @@ async function main() {
   buildDRAMDemandSheet(wb);
   buildNANDDemandSheet(wb);
   buildBitTradeRatioSheet(wb);
+  // Phase C — ASP / P&L / Valuation
+  buildASPPathSheet(wb);
+  buildGMByFamilySheet(wb);
+  buildPnLSettingsSheet(wb);
+  buildFXSheet(wb);
+  buildValuationRefsSheet(wb);
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const out = path.join(__dirname, "..", "workbook.xlsx");
   await wb.xlsx.writeFile(out);

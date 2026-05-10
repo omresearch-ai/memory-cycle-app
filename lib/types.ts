@@ -100,14 +100,129 @@ export interface DemandOutputs {
   bitEffectiveHBMByGen: Record<HBMGen, ByYear<Gb>>;
 }
 
-// ---- Aggregated input / output (extends in later phases) ------------------
+// ---- ASP / P&L / Valuation inputs (Phase C) -------------------------------
+
+export type Currency = "USD" | "KRW";
+
+export interface PnLSettings {
+  currency: Currency;
+  opexPct: number;        // OpEx as fraction of revenue
+  taxRate: number;        // Effective tax rate
+  shares: ByYear<number>; // Diluted shares (millions), per year
+  initialBVPS: number;    // Book value per share at start of FY26
+}
+
+export interface ValuationFramework {
+  framework: string;          // e.g., "davidson_PE_FY30"
+  multiplier: number;
+}
+
+export interface ValuationRef {
+  ticker: string;             // e.g., "MU"
+  maker: Maker;
+  currency: Currency;
+  currentPrice: number;
+  sharesOutstanding: number;  // millions
+  frameworks: ValuationFramework[];
+}
+
+export interface PnLInputs {
+  // Per-product per-year base ASPs in USD/Gb. KRW makers use the FX rate.
+  aspPath: Record<Product, ByYear<number>>;
+
+  // Per-family GM bands. Base case used directly; scenario presets may
+  // override to peak (bull) or sustained (bear).
+  gmByFamily: Record<
+    "HBM" | "DRAM_ex_HBM" | "NAND",
+    { base: number; peak: number; sustained: number }
+  >;
+
+  // Per-maker P&L settings (currency, opex, tax, shares, BVPS).
+  perMaker: Record<Maker, PnLSettings>;
+
+  // FX rates. Only KRW_per_USD used currently.
+  fx: { krwPerUsd: number };
+
+  // Public valuation references (current price, multiplier anchors).
+  valuationRefs: ValuationRef[];
+}
+
+// ---- ASP / P&L / Valuation outputs ----------------------------------------
+
+export interface BalanceOutputs {
+  // Raw tightness: demand / supply per product per year.
+  rawTightness: Record<Product, ByYear<number>>;
+  // Bit-effective tightness for HBM gens (× wafer-area trade ratio).
+  bitEffectiveHBMTightness: Record<HBMGen, ByYear<number>>;
+}
+
+export interface ASPOutputs {
+  // Effective ASP after scenario overrides applied. USD/Gb.
+  aspByProduct: Record<Product, ByYear<number>>;
+}
+
+export interface PnLBlock {
+  // All in maker-native currency (millions of native units).
+  revenueByProduct: Record<Product, ByYear<number>>;
+  revenueTotal: ByYear<number>;
+  grossProfit: ByYear<number>;
+  weightedGM: ByYear<number>;
+  opex: ByYear<number>;
+  operatingProfit: ByYear<number>;
+  netIncome: ByYear<number>;
+  eps: ByYear<number>;
+  bvpsByYear: ByYear<number>; // book value per share at end of each year
+}
+
+export interface PnLOutputs {
+  perMaker: Record<Maker, PnLBlock>;
+}
+
+export interface ValuationResult {
+  framework: string;
+  pt: number; // in maker-native currency
+  ptUSD: number; // converted to USD via FX
+}
+
+export interface TickerValuation {
+  ticker: string;
+  maker: Maker;
+  currency: Currency;
+  currentPrice: number;
+  results: ValuationResult[]; // one per framework
+  range: { bear: number; base: number; bull: number }; // PT in native currency
+  rangeUSD: { bear: number; base: number; bull: number };
+  upsideUSD: { bear: number; base: number; bull: number }; // (PT/currentPrice in USD - 1)
+}
+
+export interface ValuationOutputs {
+  byTicker: Record<string, TickerValuation>;
+}
+
+// ---- Scenario knob -------------------------------------------------------
+
+// Scenarios are applied as transformations on PnLInputs. The stored Scenario
+// is identifiable; PRESETS in data/presets.ts produce the actual transform.
+export type ScenarioId =
+  | "davidson-bull"
+  | "base-consensus"
+  | "cyclical-bear"
+  | "custom";
+
+// ---- Aggregated input / output -------------------------------------------
 
 export interface ModelInputs {
   supply: SupplyInputs;
   demand: DemandInputs;
+  pnl: PnLInputs;
+  scenario: ScenarioId;
 }
 
 export interface ModelOutputs {
   supply: SupplyOutputs;
   demand: DemandOutputs;
+  balance: BalanceOutputs;
+  asp: ASPOutputs;
+  pnl: PnLOutputs;
+  valuation: ValuationOutputs;
 }

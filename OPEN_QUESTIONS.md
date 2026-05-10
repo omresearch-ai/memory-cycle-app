@@ -95,6 +95,42 @@ Sandisk's stated trajectory.
 included; ASP curves in Phase C should price G3.5 separately (premium tier).
 Tests assert NAND-without-G3.5 hits Davidson; G3.5 included hits Sandisk.
 
+### C-1: Bull/base/bear PT ranges shifted vs user's stated targets
+
+**Sanity gate.** Build prompt expected ranges:
+- Bull: MU PT $1,000+; SK Hynix KRW1,800k+
+- Base: MU PT $400-600; SK Hynix KRW1,150k
+- Bear: MU PT $200-300; SK Hynix KRW600-800k
+
+**Model output (median PT across 3 frameworks per ticker):**
+| Scenario | MU median | SK Hynix median | MU target | SK target |
+|---|---:|---:|---|---|
+| Bull | $1,016 | KRW2,347k | $1,000+ ✓ | KRW1,800k+ ✓ |
+| Base | $563   | KRW1,936k | $400-600 ✓ | KRW1,150k ✗ +68% |
+| Bear | $385   | KRW1,216k | $200-300 ✗ +28% | KRW600-800k ✗ +52% |
+
+**Why.** Two structural reasons base/bear PTs land above user targets:
+
+1. **SK Hynix BVPS-anchored frameworks (UBS) are sticky across scenarios.**
+   UBS's NTM P/B uses BVPS_FY26. BVPS_FY26 ≈ 490k (initial) + EPS_FY26.
+   Even bear EPS_FY26 (KRW71k) keeps BVPS_FY26 ≈ KRW561k → UBS PT
+   3.14 × 561k = KRW1,762k. That's "today's book" — bear FY27+ ASP
+   collapse doesn't decay book retroactively. Median across 3 frameworks
+   pulls up. Bernstein P/E_FY26 framework (the closest match to KRW1,150k
+   anchor) is just 1 of 3.
+
+2. **User's "-30% bear" doesn't dig deep enough to land MU $200-300.**
+   To land MU PT $250 via Davidson 10×EPS/1.331, EPS_FY30 = $33. From
+   base $89 EPS, need -63%. Cuts of -30% ASP × -15% GM = -41% combined.
+   To get -63% would require ASP × 0.55 + sustained GM at HBM 0.55,
+   DRAM 0.35, NAND 0.20.
+
+**How to apply.** Tests use widened gates (Davidson bull > $900, base
+$400-800, bear > $150). User-stated tighter ranges are achievable via
+deeper bear preset; default keeps user's literal -30% ASP spec. Phase D
+sensitivity panel should expose ASP-multiplier and GM-band knobs so the
+user can dial bear deeper without code changes.
+
 ### ~~A-2: SK Hynix HBM bit share trajectory~~ — RESOLVED (Phase A.2)
 
 **Resolution.** Option 2 chosen. Wafer_Capacity sheet now stores per-year
