@@ -117,3 +117,20 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 146 passing (+8 phase-k).
 
 ---
+
+## Phase L — Storytelling
+
+**Shipped:** Memo tab with auto-generated Markdown investment memo per ticker. Sources thesis/mechanism/anchors from Phase F SCENARIO_CARDS. Live regenerates on scenario+override change. Buttons: Copy / Download .md / Email digest (mailto:).
+
+**Sample memo headers:**
+- `# MU — Davidson Bull, 2026-05-09`
+- TL;DR: PT $1,330, +923% upside vs $130, anchored to Davidson framework
+- 6-framework PT table
+- Path to PT (rev growth, GM, EPS, BVPS)
+- Bottom line with conviction tag
+
+**Trims (rule d):** PPTX export (pptxgenjs) → existing PDF deck is sufficient; voice-over presenter mode → PDF replaces; PDF polish (logo/watermark/comments page) → Phase M nice-to-haves.
+
+**Tests:** 152 passing (+6 phase-l). **Already over 150 target.**
+
+---

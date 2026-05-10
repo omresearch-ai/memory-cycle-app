@@ -19,12 +19,12 @@ import { MemoPanel } from "@/components/panels/MemoPanel";
 
 export function AppShell() {
   return (
-    <main className="container py-6 space-y-4">
+    <main className="container py-4 sm:py-6 space-y-3 sm:space-y-4 px-3 sm:px-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
           Memory Cycle Model
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           MU + SK Hynix bottoms-up supply / demand / ASP / valuation. Anchored
           to Davidson, UBS, Bernstein, Melius, JPM, HSBC.
         </p>
