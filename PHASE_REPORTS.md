@@ -466,3 +466,48 @@ git push origin v1.0.0
 | Static export size | 8 files in `out/` root, full `_next/static/` tree |
 
 End of Phase Pages. Local artifacts complete; auth + push + Pages enable are the three manual user steps remaining.
+
+---
+
+## Phase Pages — DEPLOYED ✅
+
+User authenticated `gh` CLI in another terminal and pre-created the
+`omresearch-ai/memory-cycle-app` repo. Picked up from Step 6.
+
+### Final state
+
+| Field | Value |
+|---|---|
+| **Live URL** | https://omresearch-ai.github.io/memory-cycle-app/ |
+| **Repo URL** | https://github.com/omresearch-ai/memory-cycle-app |
+| **v1.0.0 tag** | `f0d351b` (re-anchored at HEAD; force-pushed to remote) |
+| **First deploy run** | https://github.com/omresearch-ai/memory-cycle-app/actions/runs/25633943038 |
+| **Build duration** | 55s build + 8s deploy = 63s |
+| **Pages source** | GitHub Actions (`build_type: workflow`) |
+| **HTTPS enforced** | ✅ |
+
+### Smoke tests (post-deploy)
+
+| URL | HTTP status | Notes |
+|---|---|---|
+| `/` | 200 | renders "Memory Cycle Model" + 12-scenario toolbar |
+| `/workbook.xlsx` | 200 | static asset 26KB served |
+| `/_next/static/chunks/webpack-*.js` | 200 | basePath asset prefix correct |
+
+Content scan of live HTML confirms: `Memory Cycle Model`, `Davidson Bull`,
+`Calib Base`, `Bear-A`, `Sensitivity`, `Cadence` all present.
+
+### Deploy workflow
+
+`.github/workflows/deploy.yml` triggers on every push to `main`:
+build → upload → deploy. Concurrency group `pages` prevents stacked runs.
+
+### Known notes
+
+- Node 20 deprecation warning on GitHub Actions runners (effective Sep 2026).
+  Update workflow to `actions/checkout@v5` etc. when Node 24 actions ship.
+  Non-blocking for v1.0.0.
+- PPTX export disabled on this static deploy (server route required).
+  Client-side ExportButton falls back to PDF transparently.
+
+End of Phase Pages. **Live and ready for share.**
