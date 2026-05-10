@@ -2,11 +2,13 @@
 // → MU FY30 Davidson PT.
 //
 // Each cell runs the full model with the two knobs applied as overrides on
-// top of the active scenario. Returns a grid of PTs that can be heatmapped.
+// top of the active scenario AND any active side-rail overrides (E.2). The
+// per-cell ASP multiplier MULTIPLIES into the side-rail's hbmAspHaircut, so
+// dialing both stacks compoundingly.
 
 import { runModel } from "@/lib/model";
 import type { ModelInputs, Product, ScenarioId } from "@/lib/types";
-import { buildInputs } from "@/lib/store";
+import { buildInputs, type UIOverrides } from "@/lib/store";
 
 export interface SensitivityCell {
   aspMult: number;
@@ -28,22 +30,27 @@ export function buildSensitivityGrid(
   scenario: ScenarioId,
   aspRange: number[],   // multipliers (e.g., 0.6, 0.8, 1.0, 1.2, 1.4, 1.6)
   shareRange: number[], // MU HBM mix multipliers
+  baseOverrides?: UIOverrides, // optional side-rail state to stack onto
 ): SensitivityCell[][] {
   const grid: SensitivityCell[][] = [];
   for (const aspMult of aspRange) {
     const row: SensitivityCell[] = [];
     for (const muHbmMult of shareRange) {
-      const overrides = {
+      const overrides: UIOverrides = {
         aspMultiplierByProduct: {
-          DRAM_ex_HBM: 1,
-          HBM3: aspMult,
-          HBM3E: aspMult,
-          HBM4: aspMult,
-          HBM4E: aspMult,
-          HBM5: aspMult,
-          NAND: 1,
-        } as Record<Product, number>,
-        muHbmMixMultiplier: muHbmMult,
+          DRAM_ex_HBM: baseOverrides?.aspMultiplierByProduct.DRAM_ex_HBM ?? 1,
+          HBM3:  (baseOverrides?.aspMultiplierByProduct.HBM3  ?? 1) * aspMult,
+          HBM3E: (baseOverrides?.aspMultiplierByProduct.HBM3E ?? 1) * aspMult,
+          HBM4:  (baseOverrides?.aspMultiplierByProduct.HBM4  ?? 1) * aspMult,
+          HBM4E: (baseOverrides?.aspMultiplierByProduct.HBM4E ?? 1) * aspMult,
+          HBM5:  (baseOverrides?.aspMultiplierByProduct.HBM5  ?? 1) * aspMult,
+          NAND:  baseOverrides?.aspMultiplierByProduct.NAND ?? 1,
+        },
+        muHbmMixMultiplier: (baseOverrides?.muHbmMixMultiplier ?? 1) * muHbmMult,
+        hbmAspHaircut: baseOverrides?.hbmAspHaircut ?? 1,
+        dramAspHaircut: baseOverrides?.dramAspHaircut ?? 1,
+        gmCompression: baseOverrides?.gmCompression ?? 0,
+        fy27HbmUnitsUplift: baseOverrides?.fy27HbmUnitsUplift ?? 1,
       };
       const inputs = buildInputs(scenario, overrides);
       const pt = muDavidsonPT(inputs);
