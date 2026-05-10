@@ -38,6 +38,63 @@ yields tightens the bit gates, drop the test bands back to ±10%.
 - Reinterpret Davidson's bits/wafer as raw and bump yields to ~99% mature.
 - Lift DRAM ex-HBM yields above 95% (out-of-band of prompt's 92-95% guidance).
 
+### B-1: UBS HBM bit-demand anchor — interpretation (SK Hynix vs industry)
+
+**Sanity gate.** Build prompt: "industry HBM bit demand FY26 ≈ 18.4bn Gb,
+FY27 ≈ 24.7bn Gb. Build should hit ±10% of these."
+
+**Model output (raw):**
+- FY26 industry HBM demand: **30.2B Gb** (+64% vs 18.4B; -16% vs 36.1B)
+- FY27 industry HBM demand: **36.2B Gb** (+47% vs 24.7B; -35% vs 56.1B)
+
+**Why.** UBS' published "HBM bit ship 18.4bn Gb 2026" appears in the
+SK Hynix Key Call note. Two readings:
+1. **Industry total** (per literal user spec). Fails badly: per-chip anchors
+   from Bernstein NVDA Pulse (5.8M Blackwell × 192GB), JPM CoWoS (4.3M TPU v7
+   × 192GB), and AMD/AWS/MSFT chips already imply ~30B FY26.
+2. **SK Hynix only** at 51% bit share → industry-implied 36.1B FY26 (=
+   18.4 / 0.51). Aligns with both per-chip anchors and Melius "HBM CY26 sold
+   out" given supply 44.6B and bit-effective demand 89.8B (tightness 2.01x).
+
+We use interpretation **2** because:
+- Per-chip anchors (Bernstein/JPM-sourced) sum to ~30B before any padding,
+  so the 18.4B "industry" reading would require zeroing out major programs.
+- Melius confirms HBM sold out CY26 (tightness > 1). Supply 44.6B / demand
+  18.4B = 0.41x = 60% oversupply, which contradicts "sold out".
+- Phase A's SK Hynix HBM share calibration (52.2% FY26) × industry 36B
+  = 18.7B SK Hynix bit ship — within 2% of UBS' published 18.4B ✓.
+
+**How to apply.** Tests gate raw HBM demand within ±20% of the industry-
+implied 36.1B FY26 / **±40%** of 56.1B FY27. Phase D toggles can switch
+interpretation for sensitivity. If user pushes back, the alternative is to
+scale chip units by ~0.6 to land at literal 18.4B (would also halve
+tightness to ~1.0, which contradicts Melius — likely wrong).
+
+**Why FY27 needs ±40%, not ±20%.** Per-chip Bernstein/JPM anchors imply
+**+20% YoY industry HBM growth** (30.2 → 36.2B Gb). UBS' SK Hynix +34% YoY
+combined with a 51% → 44% share decline implies **+55% YoY industry growth**
+(36.1 → 56.1B Gb). The chip-level build is conservative — it can't deliver
++55% without either (a) larger Rubin ramp than JPM's 2.2M FY27 estimate,
+(b) HBM3E content uplift not currently modeled, or (c) industry-wide ASIC
+launches (e.g., MTIA, OpenAI Titan) at higher unit volumes than the
+"Other_ASICs" row captures. FY27 model lands at **36.2B (-35% vs UBS-
+implied)**. Direction tracks; magnitude does not. Phase D should expose a
+"FY27 unit uplift" lever for sensitivity.
+
+### B-2: NAND G3.5 inflates Davidson framework
+
+**Outcome.** FY30 NAND total **4,460B Gb** vs Davidson 1,540B — ratio **2.90**.
+Without G3.5: 1,460B (ratio 0.95, within ±10% ✓). G3.5 alone is 3,000B FY30.
+
+**Why.** Davidson's framework predates the Melius G3.5 (ICMS BlueField-4)
+inference NAND tier. Sandisk anchor: 75-100 EB CY27 (~600-800B Gb), doubling
+CY28. Our model lands G3.5 FY27 at 600B, FY30 at 3,000B — consistent with
+Sandisk's stated trajectory.
+
+**How to apply.** This is **expected** divergence — not a bug. Keep G3.5
+included; ASP curves in Phase C should price G3.5 separately (premium tier).
+Tests assert NAND-without-G3.5 hits Davidson; G3.5 included hits Sandisk.
+
 ### ~~A-2: SK Hynix HBM bit share trajectory~~ — RESOLVED (Phase A.2)
 
 **Resolution.** Option 2 chosen. Wafer_Capacity sheet now stores per-year

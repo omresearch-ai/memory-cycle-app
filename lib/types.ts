@@ -1,7 +1,7 @@
 // Single source of truth for input/output shapes. The model is pure: each
 // stage takes Inputs (and earlier-stage Outputs) and returns plain objects.
-// Phase A only populates supply-side; demand/asp/pnl/valuation extend in
-// later phases.
+// Phase A populates supply-side; Phase B adds demand. ASP/P&L/Valuation
+// extend in Phase C.
 
 import type {
   Accelerator,
@@ -56,12 +56,58 @@ export interface SupplyOutputs {
   perMakerShares: Record<Product, Record<Maker, ByYear<number>>>;
 }
 
+// ---- Demand-side inputs (Phase B) ----------------------------------------
+
+// One row per accelerator chip / SKU. Multiple rows can share a `program`
+// (the canonical Accelerator id) when a program transitions HBM gens
+// mid-horizon — e.g., Trainium 3 has both an HBM3E variant (early years)
+// and an HBM4 variant (later years).
+export interface HBMAcceleratorRow {
+  chip: string;
+  program: Accelerator;
+  vendor: string;
+  gen: HBMGen;
+  stacks: number;
+  capacityGB: number;
+  unitsByYear: ByYear<number>; // millions of units
+}
+
+export interface DemandInputs {
+  hbmAccelerators: HBMAcceleratorRow[];
+  dramByMarket: Record<EndMarket, ByYear<Gb>>;
+  nandByTier: Record<NANDTier, ByYear<Gb>>;
+  bitTradeRatio: Record<HBMGen, number>;
+}
+
+// ---- Demand-side outputs --------------------------------------------------
+
+export interface DemandOutputs {
+  // HBM demand rolled up by gen, by chip, and by program (Accelerator).
+  hbmByGen: Record<HBMGen, ByYear<Gb>>;
+  hbmByChip: Record<string, ByYear<Gb>>;
+  hbmByProgram: Record<Accelerator, ByYear<Gb>>;
+
+  // DRAM ex-HBM and NAND demand by sub-segment.
+  dramByMarket: Record<EndMarket, ByYear<Gb>>;
+  nandByTier: Record<NANDTier, ByYear<Gb>>;
+
+  // Industry totals per product per year — same shape as supply
+  // industryTotals so a balance/tightness join in Phase C is trivial.
+  industryTotals: Record<Product, ByYear<Gb>>;
+
+  // HBM demand × wafer-area trade ratio (Melius). Phase C uses this against
+  // HBM family supply to compute effective tightness on shared wafer area.
+  bitEffectiveHBMByGen: Record<HBMGen, ByYear<Gb>>;
+}
+
 // ---- Aggregated input / output (extends in later phases) ------------------
 
 export interface ModelInputs {
   supply: SupplyInputs;
+  demand: DemandInputs;
 }
 
 export interface ModelOutputs {
   supply: SupplyOutputs;
+  demand: DemandOutputs;
 }

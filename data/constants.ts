@@ -21,8 +21,12 @@ export type Maker = (typeof MAKERS)[number];
 
 // Product is the unit at which we compute supply, demand, and ASP.
 // HBM is split by generation because ASP, GM, and demand profile diverge.
+// HBM3 is included for demand-side completeness (Hopper still consumes it
+// through FY28) — supply is zero from FY26 onward, by which point industry
+// HBM3 production has shifted to HBM3E.
 export const PRODUCTS = [
   "DRAM_ex_HBM",
+  "HBM3",
   "HBM3E",
   "HBM4",
   "HBM4E",
@@ -31,7 +35,7 @@ export const PRODUCTS = [
 ] as const;
 export type Product = (typeof PRODUCTS)[number];
 
-export const HBM_GENS = ["HBM3E", "HBM4", "HBM4E", "HBM5"] as const;
+export const HBM_GENS = ["HBM3", "HBM3E", "HBM4", "HBM4E", "HBM5"] as const;
 export type HBMGen = (typeof HBM_GENS)[number];
 
 // Used for industry-level rollups (Wafer_Capacity sheet stores HBM as a single

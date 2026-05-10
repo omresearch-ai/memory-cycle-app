@@ -1,12 +1,14 @@
-// Phase A landing page — shows the supply-side rollup so the EUV-to-bit
-// engine is visible end-to-end. UI panels land in Phase D.
+// Phase B landing page — supply + demand rollup. UI panels land in Phase D.
 
-import { runModel } from "@/lib/model";
+import { runModel, hbmFamilyTotal, hbmFamilyDemand } from "@/lib/model";
 import { DEFAULT_INPUTS } from "@/data/defaults";
-import { MAKERS, PRODUCTS, YEARS } from "@/data/constants";
+import { HBM_GENS, MAKERS, PRODUCTS, YEARS } from "@/data/constants";
 
 export default function Home() {
   const out = runModel(DEFAULT_INPUTS);
+  const hbmSupply = hbmFamilyTotal(out.supply.industryTotals);
+  const hbmDemand = hbmFamilyDemand(out.demand.industryTotals);
+
   const fmt = (n: number) =>
     n >= 1e9
       ? `${(n / 1e9).toFixed(1)}B`
@@ -17,18 +19,18 @@ export default function Home() {
           : n.toFixed(0);
 
   return (
-    <main className="container py-8 space-y-6">
+    <main className="container py-8 space-y-8">
       <header>
         <h1 className="text-2xl font-semibold">Memory Cycle Model</h1>
         <p className="text-sm text-muted-foreground">
-          Phase A — supply engine online. Demand, ASP, P&amp;L, valuation
-          ship in B/C/D.
+          Phase B — supply + demand engines online. ASP, P&amp;L, valuation
+          ship in C/D.
         </p>
       </header>
 
       <section>
         <h2 className="text-lg font-medium mb-2">
-          Industry totals (Gb), by product
+          Industry supply (Gb), by product
         </h2>
         <div className="overflow-x-auto">
           <table className="text-xs border-collapse">
@@ -59,7 +61,102 @@ export default function Home() {
       </section>
 
       <section>
-        <h2 className="text-lg font-medium mb-2">FY30 maker shares</h2>
+        <h2 className="text-lg font-medium mb-2">
+          Industry demand (Gb), by product
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="text-xs border-collapse">
+            <thead>
+              <tr className="bg-muted">
+                <th className="border px-2 py-1 text-left">Product</th>
+                {YEARS.map((y) => (
+                  <th key={y} className="border px-2 py-1 text-right">
+                    {y}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {PRODUCTS.map((p) => (
+                <tr key={p}>
+                  <td className="border px-2 py-1 font-mono">{p}</td>
+                  {YEARS.map((y) => (
+                    <td key={y} className="border px-2 py-1 text-right font-mono">
+                      {fmt(out.demand.industryTotals[p][y])}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-medium mb-2">
+          HBM family — supply vs demand vs bit-effective demand
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="text-xs border-collapse">
+            <thead>
+              <tr className="bg-muted">
+                <th className="border px-2 py-1 text-left">Series</th>
+                {YEARS.map((y) => (
+                  <th key={y} className="border px-2 py-1 text-right">
+                    {y}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="border px-2 py-1">Supply</td>
+                {YEARS.map((y) => (
+                  <td key={y} className="border px-2 py-1 text-right font-mono">
+                    {fmt(hbmSupply[y])}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="border px-2 py-1">Raw demand</td>
+                {YEARS.map((y) => (
+                  <td key={y} className="border px-2 py-1 text-right font-mono">
+                    {fmt(hbmDemand[y])}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="border px-2 py-1">Bit-effective demand</td>
+                {YEARS.map((y) => {
+                  let v = 0;
+                  for (const g of HBM_GENS) v += out.demand.bitEffectiveHBMByGen[g][y];
+                  return (
+                    <td key={y} className="border px-2 py-1 text-right font-mono">
+                      {fmt(v)}
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr className="font-semibold">
+                <td className="border px-2 py-1">Tightness (eff/supply)</td>
+                {YEARS.map((y) => {
+                  let eff = 0;
+                  for (const g of HBM_GENS) eff += out.demand.bitEffectiveHBMByGen[g][y];
+                  const ratio = eff / (hbmSupply[y] || 1);
+                  return (
+                    <td key={y} className="border px-2 py-1 text-right font-mono">
+                      {ratio.toFixed(2)}
+                    </td>
+                  );
+                })}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-medium mb-2">FY30 maker shares (supply)</h2>
         <div className="overflow-x-auto">
           <table className="text-xs border-collapse">
             <thead>
