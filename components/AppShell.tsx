@@ -11,6 +11,7 @@ import { ValuationPanel } from "@/components/panels/ValuationPanel";
 import { SensitivityPanel } from "@/components/panels/SensitivityPanel";
 import { VisualizationsPanel } from "@/components/panels/VisualizationsPanel";
 import { EVCard } from "@/components/panels/EVCard";
+import { MonteCarloPanel } from "@/components/panels/MonteCarloPanel";
 
 export function AppShell() {
   return (
@@ -31,6 +32,7 @@ export function AppShell() {
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="valuation">Valuation</TabsTrigger>
           <TabsTrigger value="ev">EV PT</TabsTrigger>
+          <TabsTrigger value="mc">Monte Carlo</TabsTrigger>
           <TabsTrigger value="viz">Visualizations</TabsTrigger>
           <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
           <TabsTrigger value="pnl">P&L</TabsTrigger>
@@ -44,6 +46,9 @@ export function AppShell() {
         </TabsContent>
         <TabsContent value="ev">
           <EVCard />
+        </TabsContent>
+        <TabsContent value="mc">
+          <MonteCarloPanel />
         </TabsContent>
         <TabsContent value="viz">
           <VisualizationsPanel />

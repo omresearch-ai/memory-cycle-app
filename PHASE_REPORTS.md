@@ -36,3 +36,19 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 106 passing (+15 phase-f). Lint/typecheck/build green. Commit `<phase-F-hash>`.
 
 ---
+
+## Phase G — Visualizations
+
+**Shipped:** Tornado chart (9 inputs, ±10/25/50% perturbation), Waterfall (scenario A→B decomposition), EV PT KPI card with per-scenario confidence sliders. New `Visualizations` and `EV PT` tabs in AppShell.
+
+**Top sensitivity drivers** (base scenario, ±10%):
+1. Davidson PE multiple — ±$67 swing (linear)
+2. GM band — ±$50 swing (drives weighted GM directly)
+3. HBM ASP — ±$40 swing
+4. DRAM ex-HBM ASP — ±$30 swing
+
+**Trims (rule d):** G.1 Cycle Phase Diagram, G.2 Sankey, G.5 ASP curve dragging, G.6 3D Three.js surface, G.7 Time-Series Animator, G.8 heatmap polish, probability simplex viz — all deferred. Sankey would need react-flow/d3-sankey (~30KB); 3D would need Three.js (~150KB). Existing tornado + waterfall + EV card cover the highest-value analyst use cases.
+
+**Tests:** 112 passing (+6 phase-g).
+
+---
