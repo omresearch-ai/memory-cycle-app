@@ -17,7 +17,7 @@ function withScenario(scenario: ScenarioId): ModelInputs {
 
 const base = runModel(withScenario("base-consensus"));
 const bull = runModel(withScenario("davidson-bull"));
-const bear = runModel(withScenario("cyclical-bear"));
+const bear = runModel(withScenario("bear-samsung-flood")); // canonical bear for legacy tests
 
 const muBase = base.pnl.perMaker.Micron;
 const muBull = bull.pnl.perMaker.Micron;

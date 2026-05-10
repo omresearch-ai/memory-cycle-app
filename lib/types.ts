@@ -131,10 +131,17 @@ export interface PnLInputs {
   aspPath: Record<Product, ByYear<number>>;
 
   // Per-family GM bands. Base case used directly; scenario presets may
-  // override to peak (bull) or sustained (bear).
+  // override to peak (bull) or sustained (bear). Optional `byYear` overrides
+  // `base` for specific years (used by Bear-C: AI Capex Pause for FY27-28
+  // GM compression).
   gmByFamily: Record<
     "HBM" | "DRAM_ex_HBM" | "NAND",
-    { base: number; peak: number; sustained: number }
+    {
+      base: number;
+      peak: number;
+      sustained: number;
+      byYear?: Partial<Record<Year, number>>;
+    }
   >;
 
   // Per-maker P&L settings (currency, opex, tax, shares, BVPS).
@@ -201,12 +208,19 @@ export interface ValuationOutputs {
 
 // ---- Scenario knob -------------------------------------------------------
 
-// Scenarios are applied as transformations on PnLInputs. The stored Scenario
-// is identifiable; PRESETS in data/presets.ts produce the actual transform.
+// Scenarios are applied as transformations on ModelInputs. The stored
+// Scenario is identifiable; PRESETS in data/presets.ts produce the actual
+// transform. Three distinct bear theses replace the prior single
+// "cyclical-bear":
+//   bear-samsung-flood — Samsung HBM4 yield catch-up + LTA break
+//   bear-china-overcap — CXMT 3-5x scaling, commodity DRAM/NAND collapse
+//   bear-ai-capex-pause — Hyperscaler capex pause 1-2 quarters
 export type ScenarioId =
   | "davidson-bull"
   | "base-consensus"
-  | "cyclical-bear"
+  | "bear-samsung-flood"
+  | "bear-china-overcap"
+  | "bear-ai-capex-pause"
   | "custom";
 
 // ---- Aggregated input / output -------------------------------------------

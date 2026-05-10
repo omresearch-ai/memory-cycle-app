@@ -80,9 +80,11 @@ export function pnlModel(
         revYear += revNative;
 
         const fam = familyOf(p);
-        // Family GM band collapses to a single base value here. Scenario
-        // presets shift `base` between peak and sustained.
-        const fgm = inputs.gmByFamily[fam].base;
+        // Family GM band collapses to a single value here. Scenario presets
+        // either shift `base` between peak/sustained, or set `byYear[year]`
+        // for year-scoped compression (e.g., Bear-C FY27-28 GM hit).
+        const famBand = inputs.gmByFamily[fam];
+        const fgm = famBand.byYear?.[year] ?? famBand.base;
         gpYear += revNative * fgm;
       }
       revenueTotal[year] = revYear;

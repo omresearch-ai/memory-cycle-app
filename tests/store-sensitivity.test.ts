@@ -109,7 +109,7 @@ describe("sensitivity grid", () => {
     };
     const bull = muDavidsonPT(buildInputs("davidson-bull", overrides));
     const base = muDavidsonPT(buildInputs("base-consensus", overrides));
-    const bear = muDavidsonPT(buildInputs("cyclical-bear", overrides));
+    const bear = muDavidsonPT(buildInputs("bear-samsung-flood", overrides));
     expect(bull).toBeGreaterThan(base);
     expect(base).toBeGreaterThan(bear);
   });
