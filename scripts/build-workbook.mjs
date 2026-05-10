@@ -680,6 +680,19 @@ function buildGMByFamilySheet(wb) {
   }
 }
 
+// Phase O1: per-maker GM modifier per family. MU stronger DRAM yields
+// (10nm leadership; 1.05× DRAM GM); SK Hynix HBM yield leadership
+// (1.05× HBM); Samsung HBM4 yield catch-up (0.92× HBM); etc.
+const GM_MODIFIERS = {
+  Samsung:        { DRAM_ex_HBM: 0.98, HBM: 0.92, NAND: 0.95 },
+  SK_Hynix:       { DRAM_ex_HBM: 1.00, HBM: 1.05, NAND: 1.00 },
+  Micron:         { DRAM_ex_HBM: 1.13, HBM: 1.03, NAND: 0.95 },
+  CXMT:           { DRAM_ex_HBM: 0.85, HBM: 0.70, NAND: 1.00 },
+  YMTC:           { DRAM_ex_HBM: 1.00, HBM: 1.00, NAND: 0.85 },
+  Kioxia_Sandisk: { DRAM_ex_HBM: 1.00, HBM: 1.00, NAND: 1.00 },
+  Others:         { DRAM_ex_HBM: 0.95, HBM: 0.85, NAND: 0.95 },
+};
+
 // PnL_Settings — per-maker. Currencies: USD for Micron; KRW for SK Hynix
 // and Samsung. Diluted shares per Davidson/UBS public filings.
 //
@@ -746,17 +759,24 @@ function buildPnLSettingsSheet(wb) {
     { header: "tax_rate", key: "tax_rate", width: 10 },
     ...YEARS.map((y) => ({ header: `sh_${y}`, key: `sh_${y}`, width: 9 })),
     { header: "initial_BVPS", key: "bvps", width: 14 },
+    { header: "gm_mod_DRAM", key: "gm_mod_DRAM", width: 12 },
+    { header: "gm_mod_HBM", key: "gm_mod_HBM", width: 11 },
+    { header: "gm_mod_NAND", key: "gm_mod_NAND", width: 12 },
     { header: "source", key: "source", width: 60 },
   ];
   styleHeader(ws.getRow(1));
   for (const maker of MAKERS) {
     const s = PNL_SETTINGS[maker];
+    const m = GM_MODIFIERS[maker];
     const row = {
       maker,
       currency: s.currency,
       opex_pct: s.opex_pct,
       tax_rate: s.tax_rate,
       bvps: s.initial_BVPS,
+      gm_mod_DRAM: m.DRAM_ex_HBM,
+      gm_mod_HBM: m.HBM,
+      gm_mod_NAND: m.NAND,
       source: s.source,
     };
     YEARS.forEach((y, i) => (row[`sh_${y}`] = s.shares[i]));

@@ -19,18 +19,18 @@ describe("Phase N1 — Calibrated Base", () => {
     expect(opT).toBeLessThan(110);
   });
 
-  it("MU FY26 EPS lands $40-55 (between actuals run-rate and Davidson cons)", () => {
+  it("MU FY26 EPS lands $48-58 (Phase O1: blended cons $52 within ±10%)", () => {
     const out = runModel(buildInputs("base-consensus", O));
     const eps = out.pnl.perMaker.Micron.eps[2026];
-    expect(eps).toBeGreaterThan(40);
-    expect(eps).toBeLessThan(55);
+    expect(eps).toBeGreaterThan(48);
+    expect(eps).toBeLessThan(58);
   });
 
-  it("Calibrated Base hits ≥3/6 green on reality check", () => {
+  it("Calibrated Base hits ≥4/6 green (Phase O1 target)", () => {
     const out = runModel(buildInputs("base-consensus", O));
     const rows = realityCheck(out);
     const green = rows.filter((r) => r.band === "green").length;
-    expect(green).toBeGreaterThanOrEqual(3);
+    expect(green).toBeGreaterThanOrEqual(4);
   });
 
   it("HBM industry FY26 demand within 5% of UBS-implied 36.1B Gb", () => {

@@ -85,7 +85,9 @@ export function pnlModel(
         // for year-scoped compression (e.g., Bear-C FY27-28 GM hit).
         const famBand = inputs.gmByFamily[fam];
         const fgm = famBand.byYear?.[year] ?? famBand.base;
-        gpYear += revNative * fgm;
+        // Phase O1: per-maker GM modifier (yield/process leadership).
+        const mod = settings.gmModifier?.[fam] ?? 1;
+        gpYear += revNative * fgm * mod;
       }
       revenueTotal[year] = revYear;
       grossProfit[year] = gpYear;

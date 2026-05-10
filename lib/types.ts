@@ -110,6 +110,10 @@ export interface PnLSettings {
   taxRate: number;        // Effective tax rate
   shares: ByYear<number>; // Diluted shares (millions), per year
   initialBVPS: number;    // Book value per share at start of FY26
+  // Phase O1: per-maker GM modifier per family. Default 1.0; deviations
+  // capture per-maker yield/process leadership (e.g., MU stronger DRAM,
+  // SK Hynix stronger HBM, Samsung HBM4 yield catch-up).
+  gmModifier?: { DRAM_ex_HBM: number; HBM: number; NAND: number };
 }
 
 export interface ValuationFramework {

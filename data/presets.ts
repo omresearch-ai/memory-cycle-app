@@ -248,6 +248,15 @@ function applyCalibratedBase(input: ModelInputs): ModelInputs {
     HBM: newHbm / sum,
     NAND: muMix.NAND / sum,
   };
+  // 5) Phase O1: MU FY26 yields ×1.10 (matches Davidson cons rev ~$95B
+  //    by lifting MU bit count. Anchored to Davidson's stated MU 23% DRAM
+  //    share at FY30 implies FY26 needs slight uplift.).
+  const muY = next.supply.yields.Micron[2026];
+  next.supply.yields.Micron[2026] = {
+    DRAM_ex_HBM: muY.DRAM_ex_HBM * 1.10,
+    HBM: muY.HBM * 1.10,
+    NAND: muY.NAND * 1.10,
+  };
   return next;
 }
 

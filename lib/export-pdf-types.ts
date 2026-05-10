@@ -11,14 +11,9 @@ export interface AutoTableOptions {
   styles?: Record<string, unknown>;
   headStyles?: Record<string, unknown>;
   columnStyles?: Record<number, Record<string, unknown>>;
-  didParseCell?: (data: {
-    section: "head" | "body" | "foot";
-    column: { index: number };
-    row: { index: number };
-    // jspdf-autotable's CellHookData has a strongly-typed Styles object.
-    // Loose-typed here to keep our shim portable.
-    cell: { text: string | string[]; styles: Record<string, unknown> };
-  } & Record<string, unknown>) => void;
+  // Loose typing — jspdf-autotable's CellHookData has more shape than we
+  // need; kept as `unknown` here so we don't have to track upstream changes.
+  didParseCell?: (data: unknown) => void;
 }
 
 export type ApplyAutoTableType = (

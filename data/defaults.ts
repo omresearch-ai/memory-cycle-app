@@ -1912,7 +1912,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 6803,
           "2035": 6803
         },
-        "initialBVPS": 75000
+        "initialBVPS": 75000,
+        "gmModifier": {
+          "DRAM_ex_HBM": 0.98,
+          "HBM": 0.92,
+          "NAND": 0.95
+        }
       },
       "SK_Hynix": {
         "currency": "KRW",
@@ -1930,7 +1935,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 728,
           "2035": 728
         },
-        "initialBVPS": 490000
+        "initialBVPS": 490000,
+        "gmModifier": {
+          "DRAM_ex_HBM": 1,
+          "HBM": 1.05,
+          "NAND": 1
+        }
       },
       "Micron": {
         "currency": "USD",
@@ -1948,7 +1958,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 1180,
           "2035": 1180
         },
-        "initialBVPS": 75
+        "initialBVPS": 75,
+        "gmModifier": {
+          "DRAM_ex_HBM": 1.13,
+          "HBM": 1.03,
+          "NAND": 0.95
+        }
       },
       "CXMT": {
         "currency": "USD",
@@ -1966,7 +1981,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 1000,
           "2035": 1000
         },
-        "initialBVPS": 0
+        "initialBVPS": 0,
+        "gmModifier": {
+          "DRAM_ex_HBM": 0.85,
+          "HBM": 0.7,
+          "NAND": 1
+        }
       },
       "YMTC": {
         "currency": "USD",
@@ -1984,7 +2004,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 1000,
           "2035": 1000
         },
-        "initialBVPS": 0
+        "initialBVPS": 0,
+        "gmModifier": {
+          "DRAM_ex_HBM": 1,
+          "HBM": 1,
+          "NAND": 0.85
+        }
       },
       "Kioxia_Sandisk": {
         "currency": "USD",
@@ -2002,7 +2027,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 1000,
           "2035": 1000
         },
-        "initialBVPS": 0
+        "initialBVPS": 0,
+        "gmModifier": {
+          "DRAM_ex_HBM": 1,
+          "HBM": 1,
+          "NAND": 1
+        }
       },
       "Others": {
         "currency": "USD",
@@ -2020,7 +2050,12 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "2034": 1000,
           "2035": 1000
         },
-        "initialBVPS": 0
+        "initialBVPS": 0,
+        "gmModifier": {
+          "DRAM_ex_HBM": 0.95,
+          "HBM": 0.85,
+          "NAND": 0.95
+        }
       }
     },
     "fx": {

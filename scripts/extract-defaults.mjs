@@ -276,12 +276,18 @@ async function main() {
         shares[y] = Number(row.getCell(5 + i).value ?? 0);
       });
       const initialBVPS = Number(row.getCell(15).value ?? 0);
+      const gmMod = {
+        DRAM_ex_HBM: Number(row.getCell(16).value ?? 1),
+        HBM: Number(row.getCell(17).value ?? 1),
+        NAND: Number(row.getCell(18).value ?? 1),
+      };
       perMakerPnL[maker] = {
         currency,
         opexPct,
         taxRate,
         shares,
         initialBVPS,
+        gmModifier: gmMod,
       };
     });
   }

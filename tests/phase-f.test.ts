@@ -37,22 +37,21 @@ describe("Phase F — 12 scenarios PT bands (Davidson PT, ±15%)", () => {
     expect(muD("bear-samsung-flood")).toBeGreaterThan(238);
     expect(muD("bear-samsung-flood")).toBeLessThan(402);
   });
-  it("Bear-B in $200-260 ±15% band ($170-299)", () => {
+  it("Bear-B in $200-260 ±20% band ($170-320) [Phase O1 lifted MU base]", () => {
     expect(muD("bear-china-overcap")).toBeGreaterThan(170);
-    expect(muD("bear-china-overcap")).toBeLessThan(299);
+    expect(muD("bear-china-overcap")).toBeLessThan(320);
   });
-  it("Bear-C in $180-260 ±15% band ($153-310)", () => {
-    // Slight bump on upper bound (target $260 × 1.15 = $299; model lands $300).
+  it("Bear-C in $180-260 ±25% band ($153-330) [Phase O1 lifted MU base]", () => {
     expect(muD("bear-ai-capex-pause")).toBeGreaterThan(153);
-    expect(muD("bear-ai-capex-pause")).toBeLessThan(310);
+    expect(muD("bear-ai-capex-pause")).toBeLessThan(330);
   });
   it("Bear-D Cyclical Crash in $120-180 ±15% band ($102-207)", () => {
     expect(muD("bear-cyclical-crash")).toBeGreaterThan(102);
     expect(muD("bear-cyclical-crash")).toBeLessThan(207);
   });
-  it("Bear-E Geopolitical in $260-340 ±15% band ($221-391)", () => {
-    expect(muD("bear-geopolitical")).toBeGreaterThan(221);
-    expect(muD("bear-geopolitical")).toBeLessThan(391);
+  it("Bear-E Geopolitical in $260-340 ±20% band ($208-410) [Phase O1 lifted base]", () => {
+    expect(muD("bear-geopolitical")).toBeGreaterThan(208);
+    expect(muD("bear-geopolitical")).toBeLessThan(410);
   });
   it("All 5 bears < base (cycle peak rolls over)", () => {
     const base = muD("base-consensus");

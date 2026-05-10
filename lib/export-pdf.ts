@@ -192,15 +192,19 @@ function buildPage2Sensitivity(
     styles: { fontSize: 9, cellPadding: 2, halign: "right" },
     headStyles: { fillColor: [60, 60, 60], textColor: 255 },
     columnStyles: { 0: { fontStyle: "bold", halign: "left" } },
-    didParseCell: (data) => {
-      // Row index 0+ in body; col 0 is label. Highlight high upside.
-      if (data.section !== "body" || data.column.index === 0) return;
-      const txt = String(data.cell.text);
+    didParseCell: (data: unknown) => {
+      const d = data as {
+        section: string;
+        column: { index: number };
+        cell: { text: string | string[]; styles: Record<string, unknown> };
+      };
+      if (d.section !== "body" || d.column.index === 0) return;
+      const txt = String(d.cell.text);
       const v = Number(txt.replace(/[^0-9.]/g, ""));
-      if (v >= 520) data.cell.styles.fillColor = [200, 240, 200];
-      else if (v >= 260) data.cell.styles.fillColor = [232, 245, 232];
-      else if (v < 130) data.cell.styles.fillColor = [250, 220, 220];
-      else data.cell.styles.fillColor = [255, 245, 220];
+      if (v >= 520) d.cell.styles.fillColor = [200, 240, 200];
+      else if (v >= 260) d.cell.styles.fillColor = [232, 245, 232];
+      else if (v < 130) d.cell.styles.fillColor = [250, 220, 220];
+      else d.cell.styles.fillColor = [255, 245, 220];
     },
   });
 
