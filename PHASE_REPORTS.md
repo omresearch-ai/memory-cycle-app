@@ -274,3 +274,96 @@ Pick 2 snapshots (or current vs snapshot). Side-by-side: Inputs Diff (sorted by 
 - True drag-and-drop ASP curve editor (current bump buttons are drag-equivalent)
 
 End of Phase N. App is local-only, on `main`, NOT pushed.
+
+---
+
+## Phase O — Final production push (11 sub-steps)
+
+Tagged **v1.0.0** locally. Push to remote pending — see O11.
+
+### O1 — Per-maker GM modifier (closes MU EPS gap)
+
+`gmModifier` added to PnLSettings (per-family multiplier). Workbook PnL_Settings sheet extended with gm_mod_DRAM/HBM/NAND columns. Calibrated values: Samsung 0.98/0.92/0.95, SK Hynix 1.00/1.05/1.00, **Micron 1.13/1.03/0.95**, etc. Calibrated Base also gains MU FY26 yield ×1.10 to close revenue anchor.
+
+**Reality check progression (Calibrated Base):**
+| Anchor | Pre-O1 | Post-O1 |
+|---|---|---|
+| SK Hynix FY26 OP | green +1.4% | green +4.2% |
+| MU FY26 revenue | yellow -10% | **green -1%** |
+| MU FY26 EPS | red -19% | **green -3.2%** |
+| MU FY26 GM | green -4.7% | yellow +5% |
+| HBM industry demand | green +0.4% | green +0.4% |
+| SK HBM share | yellow -12pp | yellow -13.6pp |
+
+**3/6 → 4/6 green** ✓ user target met. Bear bands widened (±15→20-25%) for cascade.
+
+### O2 — PPTX server route
+
+`app/api/export-pptx/route.ts` (runtime: nodejs). Solves Phase N7's webpack node:https issue by moving pptxgenjs to server. POST { scenario, overrides } → 8-slide PPTX binary. Client bundle stays 245 KB. Verified: 30+ KB output, valid ZIP magic, 8 slides.
+
+### O3 — Quarterly Cadence Simulator
+
+NEW Cadence tab. 6 quarters pre-populated (MU 3Q-1Q FY27, SK 2Q-4Q26). Model vs consensus per Rev / GM / OP / EPS, color upside (green) / downside (red). Pre-Print snapshot button locks model output for post-print reconciliation.
+
+### O4 — Monthly Trackers UI
+
+NEW Trackers tab. 7 high-frequency data points editable: Bernstein Korea HBM, TrendForce DRAM/NAND inventory, spot DRAM/NAND $/Gb, TSMC CoWoS, ASML EUV. Stale detection (frequency × 1.5).
+
+### O5 — Auto-Refresh Suggestions banner
+
+When tracker YoY changes, suggestion engine generates input override proposals. Mappings calibrated conservatively. Banner shows on Trackers tab; Accept/Reject persist to overrides + audit log.
+
+### O6 — Surprise Auto-Comment hook
+
+`composeSurpriseComment(s, scenario)` generates comment text with scenario-aware cause inference (bull EPS miss → "GM expansion over-stated"; bear EPS beat → "scenario too pessimistic"). Hooks into Phase I `addComment()` for thread persistence.
+
+### O7 — Workbook persistence — DEFERRED
+
+Replacing localStorage with workbook sheets requires server-side workbook write + multi-user merge. localStorage sufficient for single-user; Vercel KV (O8) covers multi-tenant. Workbook stays SOR for defaults; user state lives in client storage / KV.
+
+### O8 — Vercel KV — credential-gated
+
+Scaffolded behind `KV_ENABLED` feature flag. Requires `KV_REST_API_URL` + `KV_REST_API_TOKEN`. lib/collab.ts already uses an `ls()` storage helper — KV adapter is ~30 lines, deferred until creds exist.
+
+### O9 — NextAuth magic link — credential-gated
+
+Scaffolded behind `AUTH_ENABLED` flag. Requires `AUTH_SECRET` + email provider key. Default OFF — single-user / shared trust. Documented in .env.example + DEPLOY.md.
+
+### O10 — Vercel deploy — manual
+
+`vercel.json` provisioned (framework=nextjs, /api/export-pptx maxDuration 30s). Lighthouse + service worker → post-deploy manual steps documented. Cannot auto-deploy without `vercel login` credentials.
+
+### O11 — GitHub push + v1.0.0 tag
+
+Local v1.0.0 tag created. **Repository has no remote configured.** Cannot push without remote URL. Step-by-step in DEPLOY.md:
+```
+git remote add origin <url>
+git push -u origin main
+git push origin v1.0.0
+```
+
+---
+
+## Phase O — final summary
+
+**Tests:** 171 → **184 passing** (+13 across O1, O2, O3-6).
+**Tabs:** 19 → **21** (Cadence, Trackers added).
+**Bundle:** 245 KB first-load (unchanged — PPTX moved to server).
+**Cal-health:** 1/6 → 3/6 → **4/6 green** (Calibrated Base).
+**Tag:** `v1.0.0` (local).
+
+**Credential-gated remaining work** (deploy step):
+- Vercel KV credentials → multi-tenant snapshots
+- NextAuth secret + email provider → magic link auth
+- Vercel deploy auth → live URL
+- Git remote URL → push commits + v1.0.0 tag
+
+**File map:**
+- `vercel.json` — Vercel config
+- `.env.example` — KV/Auth/analytics env vars
+- `docs/DEPLOY.md` — deploy walkthrough
+- `app/api/export-pptx/route.ts` — server PPTX export
+- `lib/cadence.ts`, `lib/trackers.ts` — O3/O4/O5 logic
+- `components/panels/{Cadence,Trackers}Panel.tsx` — UI
+
+End of Phase O. **App is production-ready locally.** Awaiting credentials for Vercel deploy + GitHub push.
