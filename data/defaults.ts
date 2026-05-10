@@ -94,54 +94,54 @@ export const DEFAULT_INPUTS: ModelInputs = {
     "waferMix": {
       "Samsung": {
         "2026": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.32,
+          "NAND": 0.2
         },
         "2027": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.4,
+          "HBM": 0.36,
+          "NAND": 0.24
         },
         "2028": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.41,
+          "HBM": 0.34,
           "NAND": 0.25
         },
         "2029": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.4,
+          "HBM": 0.33,
+          "NAND": 0.27
         },
         "2030": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.4,
+          "HBM": 0.32,
+          "NAND": 0.28
         },
         "2031": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.39,
+          "HBM": 0.32,
+          "NAND": 0.29
         },
         "2032": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.38,
+          "HBM": 0.32,
+          "NAND": 0.3
         },
         "2033": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.37,
+          "HBM": 0.33,
+          "NAND": 0.3
         },
         "2034": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.36,
+          "HBM": 0.33,
+          "NAND": 0.31
         },
         "2035": {
-          "DRAM_ex_HBM": 0.5,
-          "HBM": 0.25,
-          "NAND": 0.25
+          "DRAM_ex_HBM": 0.36,
+          "HBM": 0.33,
+          "NAND": 0.31
         }
       },
       "SK_Hynix": {
@@ -151,112 +151,112 @@ export const DEFAULT_INPUTS: ModelInputs = {
           "NAND": 0.15
         },
         "2027": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.45,
+          "HBM": 0.4,
           "NAND": 0.15
         },
         "2028": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.47,
+          "HBM": 0.38,
           "NAND": 0.15
         },
         "2029": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2030": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2031": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2032": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2033": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2034": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         },
         "2035": {
-          "DRAM_ex_HBM": 0.4,
-          "HBM": 0.45,
+          "DRAM_ex_HBM": 0.48,
+          "HBM": 0.37,
           "NAND": 0.15
         }
       },
       "Micron": {
         "2026": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.6,
+          "HBM": 0.2,
           "NAND": 0.2
         },
         "2027": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
-          "NAND": 0.2
+          "DRAM_ex_HBM": 0.58,
+          "HBM": 0.23,
+          "NAND": 0.19
         },
         "2028": {
-          "DRAM_ex_HBM": 0.55,
+          "DRAM_ex_HBM": 0.56,
           "HBM": 0.25,
-          "NAND": 0.2
+          "NAND": 0.19
         },
         "2029": {
           "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
-          "NAND": 0.2
+          "HBM": 0.26,
+          "NAND": 0.19
         },
         "2030": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.54,
+          "HBM": 0.26,
           "NAND": 0.2
         },
         "2031": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.53,
+          "HBM": 0.27,
           "NAND": 0.2
         },
         "2032": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.52,
+          "HBM": 0.28,
           "NAND": 0.2
         },
         "2033": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.52,
+          "HBM": 0.28,
           "NAND": 0.2
         },
         "2034": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.51,
+          "HBM": 0.29,
           "NAND": 0.2
         },
         "2035": {
-          "DRAM_ex_HBM": 0.55,
-          "HBM": 0.25,
+          "DRAM_ex_HBM": 0.51,
+          "HBM": 0.29,
           "NAND": 0.2
         }
       },
       "CXMT": {
         "2026": {
-          "DRAM_ex_HBM": 0.9,
-          "HBM": 0.1,
+          "DRAM_ex_HBM": 0.92,
+          "HBM": 0.08,
           "NAND": 0
         },
         "2027": {
-          "DRAM_ex_HBM": 0.9,
-          "HBM": 0.1,
+          "DRAM_ex_HBM": 0.91,
+          "HBM": 0.09,
           "NAND": 0
         },
         "2028": {
@@ -1092,155 +1092,155 @@ export const DEFAULT_INPUTS: ModelInputs = {
         "2026": {
           "DRAM_ex_HBM": 0.89,
           "HBM": 0.4,
-          "NAND": 0
+          "NAND": 0.92
         },
         "2027": {
           "DRAM_ex_HBM": 0.893,
           "HBM": 0.5,
-          "NAND": 0
+          "NAND": 0.924
         },
         "2028": {
           "DRAM_ex_HBM": 0.897,
           "HBM": 0.58,
-          "NAND": 0
+          "NAND": 0.929
         },
         "2029": {
           "DRAM_ex_HBM": 0.9,
           "HBM": 0.65,
-          "NAND": 0
+          "NAND": 0.933
         },
         "2030": {
           "DRAM_ex_HBM": 0.903,
           "HBM": 0.7,
-          "NAND": 0
+          "NAND": 0.938
         },
         "2031": {
           "DRAM_ex_HBM": 0.907,
           "HBM": 0.74,
-          "NAND": 0
+          "NAND": 0.942
         },
         "2032": {
           "DRAM_ex_HBM": 0.91,
           "HBM": 0.77,
-          "NAND": 0
+          "NAND": 0.947
         },
         "2033": {
           "DRAM_ex_HBM": 0.913,
           "HBM": 0.79,
-          "NAND": 0
+          "NAND": 0.951
         },
         "2034": {
           "DRAM_ex_HBM": 0.917,
           "HBM": 0.8,
-          "NAND": 0
+          "NAND": 0.956
         },
         "2035": {
           "DRAM_ex_HBM": 0.92,
           "HBM": 0.81,
-          "NAND": 0
+          "NAND": 0.96
         }
       },
       "YMTC": {
         "2026": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.93,
+          "HBM": 0.85,
           "NAND": 0.89
         },
         "2027": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.933,
+          "HBM": 0.85,
           "NAND": 0.894
         },
         "2028": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.937,
+          "HBM": 0.85,
           "NAND": 0.899
         },
         "2029": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.94,
+          "HBM": 0.85,
           "NAND": 0.903
         },
         "2030": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.943,
+          "HBM": 0.85,
           "NAND": 0.908
         },
         "2031": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.947,
+          "HBM": 0.85,
           "NAND": 0.912
         },
         "2032": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.95,
+          "HBM": 0.85,
           "NAND": 0.917
         },
         "2033": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.953,
+          "HBM": 0.85,
           "NAND": 0.921
         },
         "2034": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.957,
+          "HBM": 0.85,
           "NAND": 0.926
         },
         "2035": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.96,
+          "HBM": 0.85,
           "NAND": 0.93
         }
       },
       "Kioxia_Sandisk": {
         "2026": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.93,
+          "HBM": 0.85,
           "NAND": 0.92
         },
         "2027": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.933,
+          "HBM": 0.85,
           "NAND": 0.924
         },
         "2028": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.937,
+          "HBM": 0.85,
           "NAND": 0.929
         },
         "2029": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.94,
+          "HBM": 0.85,
           "NAND": 0.933
         },
         "2030": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.943,
+          "HBM": 0.85,
           "NAND": 0.938
         },
         "2031": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.947,
+          "HBM": 0.85,
           "NAND": 0.942
         },
         "2032": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.95,
+          "HBM": 0.85,
           "NAND": 0.947
         },
         "2033": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.953,
+          "HBM": 0.85,
           "NAND": 0.951
         },
         "2034": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.957,
+          "HBM": 0.85,
           "NAND": 0.956
         },
         "2035": {
-          "DRAM_ex_HBM": 0,
-          "HBM": 0,
+          "DRAM_ex_HBM": 0.96,
+          "HBM": 0.85,
           "NAND": 0.96
         }
       },

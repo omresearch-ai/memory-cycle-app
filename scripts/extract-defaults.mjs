@@ -47,7 +47,8 @@ async function main() {
     });
   }
 
-  // ---- Wafer_Capacity (mix held flat across years) ----
+  // ---- Wafer_Capacity (per-year mix; one row per maker × family) ----
+  // Sheet layout: Maker | Family | 2026 | 2027 | ... | 2035 | Source.
   const waferMix = {};
   for (const m of MAKERS) {
     waferMix[m] = {};
@@ -58,14 +59,27 @@ async function main() {
     ws.eachRow({ includeEmpty: false }, (row, idx) => {
       if (idx === 1) return;
       const maker = row.getCell(1).value;
-      if (!MAKERS.includes(maker)) return;
-      const dram = Number(row.getCell(2).value ?? 0);
-      const hbm = Number(row.getCell(3).value ?? 0);
-      const nand = Number(row.getCell(4).value ?? 0);
-      for (const y of YEARS) {
-        waferMix[maker][y] = { DRAM_ex_HBM: dram, HBM: hbm, NAND: nand };
-      }
+      const family = row.getCell(2).value;
+      if (!MAKERS.includes(maker) || !FAMILIES.includes(family)) return;
+      YEARS.forEach((y, i) => {
+        waferMix[maker][y][family] = Number(row.getCell(3 + i).value ?? 0);
+      });
     });
+    // Validate sums = 1.0 per (maker, year). A bad workbook should fail loud
+    // here rather than silently producing miscalibrated bits.
+    for (const m of MAKERS) {
+      for (const y of YEARS) {
+        const s =
+          waferMix[m][y].DRAM_ex_HBM +
+          waferMix[m][y].HBM +
+          waferMix[m][y].NAND;
+        if (Math.abs(s - 1.0) > 1e-6) {
+          throw new Error(
+            `Wafer_Capacity row sum ${s} for ${m}/${y} (expected 1.0)`,
+          );
+        }
+      }
+    }
   }
 
   // ---- HBM_Gen_Mix (per maker per year) ----

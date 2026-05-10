@@ -38,19 +38,71 @@ const EUV_INVENTORY = {
   Others:         [ 12,  15,  18,  22,  23,  23,  23,  23,  23,  23],
 };
 
-// Per-maker product family mix. Holds flat across years unless an explicit
-// ramp profile is needed; calibrated to match per-maker share targets.
-//   SK Hynix 45% HBM reflects UBS HBM bit share 51% 2026 / 44% 2027 anchor.
-//   Micron 25% HBM matches Davidson FY30 21% bit share given lower yield.
+// Per-maker product family mix, by year. Migrates SK Hynix HBM share from
+// 45% FY26 → 37% FY35 as Samsung HBM4 ramp succeeds (Bernstein Korea export
+// tracker Apr 21 2026; UBS 51% → 44% FY26→FY27 HBM bit share). Samsung HBM
+// front-loads (32→36→34→...→33) reflecting HBM4 yield catch-up late-2026
+// (Bernstein Apr 23 2026). Micron 20%→29% (capped by base die node
+// disadvantage). CXMT/YMTC/Kioxia held flat.
+//
+// Phase A.2 calibration (Option 2): tweaked Samsung & SK HBM wafer-mix
+// from the original prompt trajectory to land UBS bit-share gates within
+// ±5pp. Deltas absorbed by DRAM_ex_HBM (NAND mix per spec). See
+// OPEN_QUESTIONS.md A-2 for the math derivation.
+//
+// One array per maker per family with 10 entries (FY26..FY35). Three arrays
+// per maker must sum to 1.0 for every year index.
 const WAFER_MIX = {
-  Samsung:        { DRAM_ex_HBM: 0.50, HBM: 0.25, NAND: 0.25 },
-  SK_Hynix:       { DRAM_ex_HBM: 0.40, HBM: 0.45, NAND: 0.15 },
-  Micron:         { DRAM_ex_HBM: 0.55, HBM: 0.25, NAND: 0.20 },
-  CXMT:           { DRAM_ex_HBM: 0.90, HBM: 0.10, NAND: 0.00 },
-  YMTC:           { DRAM_ex_HBM: 0.00, HBM: 0.00, NAND: 1.00 },
-  Kioxia_Sandisk: { DRAM_ex_HBM: 0.00, HBM: 0.00, NAND: 1.00 },
-  Others:         { DRAM_ex_HBM: 0.60, HBM: 0.05, NAND: 0.35 },
+  Samsung: {
+    DRAM_ex_HBM: [0.48, 0.40, 0.41, 0.40, 0.40, 0.39, 0.38, 0.37, 0.36, 0.36],
+    HBM:         [0.32, 0.36, 0.34, 0.33, 0.32, 0.32, 0.32, 0.33, 0.33, 0.33],
+    NAND:        [0.20, 0.24, 0.25, 0.27, 0.28, 0.29, 0.30, 0.30, 0.31, 0.31],
+  },
+  SK_Hynix: {
+    DRAM_ex_HBM: [0.40, 0.45, 0.47, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48, 0.48],
+    HBM:         [0.45, 0.40, 0.38, 0.37, 0.37, 0.37, 0.37, 0.37, 0.37, 0.37],
+    NAND:        [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
+  },
+  Micron: {
+    DRAM_ex_HBM: [0.60, 0.58, 0.56, 0.55, 0.54, 0.53, 0.52, 0.52, 0.51, 0.51],
+    HBM:         [0.20, 0.23, 0.25, 0.26, 0.26, 0.27, 0.28, 0.28, 0.29, 0.29],
+    NAND:        [0.20, 0.19, 0.19, 0.19, 0.20, 0.20, 0.20, 0.20, 0.20, 0.20],
+  },
+  CXMT: {
+    DRAM_ex_HBM: [0.92, 0.91, 0.90, 0.90, 0.90, 0.90, 0.90, 0.90, 0.90, 0.90],
+    HBM:         [0.08, 0.09, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10],
+    NAND:        [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+  },
+  YMTC: {
+    DRAM_ex_HBM: Array(10).fill(0),
+    HBM:         Array(10).fill(0),
+    NAND:        Array(10).fill(1.0),
+  },
+  Kioxia_Sandisk: {
+    DRAM_ex_HBM: Array(10).fill(0),
+    HBM:         Array(10).fill(0),
+    NAND:        Array(10).fill(1.0),
+  },
+  Others: {
+    DRAM_ex_HBM: Array(10).fill(0.60),
+    HBM:         Array(10).fill(0.05),
+    NAND:        Array(10).fill(0.35),
+  },
 };
+
+// Validate sums = 1.0 for every (maker, year) at build time so a typo can't
+// silently propagate to defaults.ts.
+for (const maker of MAKERS) {
+  const m = WAFER_MIX[maker];
+  for (let i = 0; i < 10; i++) {
+    const s = m.DRAM_ex_HBM[i] + m.HBM[i] + m.NAND[i];
+    if (Math.abs(s - 1.0) > 1e-9) {
+      throw new Error(
+        `WAFER_MIX[${maker}] year index ${i} sums to ${s}, expected 1.0`,
+      );
+    }
+  }
+}
 
 // HBM gen sub-mix per maker per year. Bernstein/UBS: HBM3E majority CY26,
 // HBM4 majority CY27, HBM4E sampling 2H26, prod 2027, majority CY29.
@@ -198,24 +250,34 @@ function buildEuvSheet(wb) {
 }
 
 function buildWaferCapSheet(wb) {
+  // Layout: Maker | Family | 2026 | 2027 | ... | 2035 | Source
+  // One row per (maker, family). Three rows per maker. SK Hynix HBM declines
+  // 50→37%, Samsung HBM climbs 25→34%, mirroring UBS/Bernstein share thesis.
   const ws = wb.addWorksheet("Wafer_Capacity");
   ws.columns = [
     { header: "Maker", key: "maker", width: 18 },
-    { header: "DRAM_ex_HBM_pct", key: "dram", width: 18 },
-    { header: "HBM_pct", key: "hbm", width: 12 },
-    { header: "NAND_pct", key: "nand", width: 12 },
+    { header: "Family", key: "family", width: 14 },
+    ...YEARS.map((y) => ({ header: String(y), key: String(y), width: 8 })),
     { header: "Source", key: "source", width: 60 },
   ];
   styleHeader(ws.getRow(1));
   for (const maker of MAKERS) {
-    const m = WAFER_MIX[maker];
-    ws.addRow({
-      maker,
-      dram: m.DRAM_ex_HBM,
-      hbm: m.HBM,
-      nand: m.NAND,
-      source: "Calibrated to UBS HBM share + Davidson MU share",
-    });
+    for (const family of FAMILIES) {
+      const arr = WAFER_MIX[maker][family];
+      const row = { maker, family };
+      YEARS.forEach((y, i) => {
+        row[String(y)] = arr[i];
+      });
+      row.source =
+        maker === "SK_Hynix" && family === "HBM"
+          ? "UBS Apr 23 2026: HBM bit share 51% FY26 → 44% FY27 (declining)"
+          : maker === "Samsung" && family === "HBM"
+            ? "Bernstein Korea export tracker Apr 21 2026: Samsung HBM4 share gain late-2026"
+            : maker === "Micron" && family === "HBM"
+              ? "Bernstein Apr 23 2026: MU base die node disadvantage caps HBM share"
+              : "Calibrated to UBS HBM share + Davidson MU share";
+      ws.addRow(row);
+    }
   }
 
   // HBM gen sub-mix sheet on a separate sheet (one row per maker per year).

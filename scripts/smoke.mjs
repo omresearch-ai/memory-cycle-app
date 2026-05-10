@@ -57,11 +57,9 @@ async function readWB() {
   wb.getWorksheet("Wafer_Capacity").eachRow((row, idx) => {
     if (idx === 1) return;
     const m = row.getCell(1).value;
-    if (!MAKERS.includes(m)) return;
-    const d = Number(row.getCell(2).value ?? 0);
-    const h = Number(row.getCell(3).value ?? 0);
-    const n = Number(row.getCell(4).value ?? 0);
-    for (const y of YEARS) mix[m][y] = { DRAM_ex_HBM: d, HBM: h, NAND: n };
+    const f = row.getCell(2).value;
+    if (!MAKERS.includes(m) || !FAMILIES.includes(f)) return;
+    YEARS.forEach((y, i) => (mix[m][y][f] = Number(row.getCell(3 + i).value ?? 0)));
   });
   wb.getWorksheet("HBM_Gen_Mix").eachRow((row, idx) => {
     if (idx === 1) return;

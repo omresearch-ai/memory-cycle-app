@@ -56,15 +56,27 @@ describe("supply: per-maker FY30 shares (Davidson MU 23/21/13)", () => {
   });
 });
 
-describe("supply: SK Hynix HBM share (UBS 51% FY26)", () => {
-  it("FY26 SK Hynix HBM family share within ±5pp of 51%", () => {
+describe("supply: SK Hynix HBM share trajectory (UBS 51% FY26 → 44% FY27)", () => {
+  function skShare(year: number) {
     let sk = 0;
     for (const g of HBM_GENS) {
-      sk += out.outputByMakerByProduct.SK_Hynix[g][2026];
+      sk += out.outputByMakerByProduct.SK_Hynix[g][year as 2026];
     }
-    const share = sk / HBM_FAMILY[2026];
-    expect(share).toBeGreaterThan(0.46);
-    expect(share).toBeLessThan(0.6); // upper bound loosened per OPEN_QUESTIONS A-2
+    return sk / HBM_FAMILY[year as 2026];
+  }
+
+  it("FY26 SK Hynix HBM family share within ±5pp of 51%", () => {
+    expect(skShare(2026)).toBeGreaterThan(0.46);
+    expect(skShare(2026)).toBeLessThan(0.56);
+  });
+
+  it("FY27 SK Hynix HBM family share within ±5pp of 44%", () => {
+    expect(skShare(2027)).toBeGreaterThan(0.39);
+    expect(skShare(2027)).toBeLessThan(0.49);
+  });
+
+  it("trajectory FY26→FY27 declines (Samsung HBM4 share gain per Bernstein)", () => {
+    expect(skShare(2027)).toBeLessThan(skShare(2026));
   });
 });
 
