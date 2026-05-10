@@ -73,13 +73,26 @@ export function ExportButton() {
     URL.revokeObjectURL(url);
   }
 
-  // Phase N7: PPTX export deferred. pptxgenjs imports node:https at module
-  // top-level; webpack 5 dynamic-import static analysis pulls it into the
-  // client bundle. Workarounds (resolve.fallback, alias) didn't lift the
-  // build error in time. lib/export-pptx.ts kept for future re-enable when
-  // we either (a) move PPTX gen to a server route, (b) replace pptxgenjs
-  // with a browser-native PPTX builder, or (c) build pptxgenjs from source
-  // with node deps stripped.
+  // Phase O2: PPTX via server-side API route. Client POSTs scenario
+  // state, server returns binary PPTX. pptxgenjs lives in serverless
+  // function runtime — never enters client bundle.
+  async function exportPptx() {
+    setBusy("pptx");
+    try {
+      const res = await fetch("/api/export-pptx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario, overrides }),
+      });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const blob = await res.blob();
+      download(blob, fileName("pptx"));
+    } catch (e) {
+      console.error("PPTX export failed:", e);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <div className="flex items-center gap-1">
@@ -94,6 +107,12 @@ export function ExportButton() {
         disabled={busy !== null} className="text-xs"
       >
         {busy === "pdf" ? "Building…" : "Export PDF"}
+      </Button>
+      <Button
+        variant="secondary" size="sm" onClick={exportPptx}
+        disabled={busy !== null} className="text-xs"
+      >
+        {busy === "pptx" ? "Building…" : "Export PPTX"}
       </Button>
     </div>
   );
