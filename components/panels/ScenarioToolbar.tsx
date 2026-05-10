@@ -5,6 +5,7 @@ import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { SCENARIO_THESIS } from "@/data/presets";
 import type { ScenarioId } from "@/lib/types";
+import { ExportButton } from "./ExportButton";
 
 const OPTIONS: { id: ScenarioId; label: string; subtitle: string }[] = [
   { id: "davidson-bull",        label: "Davidson Bull",     subtitle: "MU $1,000+" },
@@ -42,14 +43,17 @@ export function ScenarioToolbar() {
             </span>
           </Button>
         ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={resetOverrides}
-          className="ml-auto text-xs"
-        >
-          Reset overrides
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={resetOverrides}
+            className="text-xs"
+          >
+            Reset overrides
+          </Button>
+          <ExportButton />
+        </div>
       </div>
 
       {(isBear || scenario === "davidson-bull") && (
