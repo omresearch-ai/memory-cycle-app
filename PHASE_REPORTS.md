@@ -75,3 +75,15 @@ Append-only log. Each phase records: what shipped, what was trimmed (rule d), op
 **Tests:** 122 passing (+10 phase-h).
 
 ---
+
+## Phase I — Collaboration
+
+**Shipped:** Identity (name+color from hash), Comments (post + resolve), Snapshots (save + delete), Audit Log (capped 5k), Shareable Links (base64 in URL fragment, <50KB gate). lib/collab.ts pure API; localStorage persistence with in-memory fallback for jsdom.
+
+**Sample share-link size:** typical scenario+overrides → ~600 chars b64 (well under 50KB cap).
+
+**Trims (rule d):** Diff Viewer (snapshot vs snapshot side-by-side) → Phase L. Mention inbox banner → next iteration. Workbook persistence sheets → defer; localStorage is sufficient for v1.
+
+**Tests:** 129 passing (+7 phase-i).
+
+---
