@@ -367,3 +367,102 @@ git push origin v1.0.0
 - `components/panels/{Cadence,Trackers}Panel.tsx` — UI
 
 End of Phase O. **App is production-ready locally.** Awaiting credentials for Vercel deploy + GitHub push.
+
+---
+
+## Phase Pages — Deployment to GitHub Pages
+
+**Goal:** ship `https://omresearch-ai.github.io/memory-cycle-app/` (mirror of `crwv-model` deploy).
+
+**Status:** **all build artifacts ready; auth + push are user-side manual steps.**
+
+### What shipped (autonomous)
+
+1. **Static export config** — `next.config.mjs` adds `output: "export"`, `basePath`/`assetPrefix` from `NEXT_PUBLIC_BASE_PATH`, `images.unoptimized`, `trailingSlash`. Webpack node-builtin alias preserved.
+2. **Server route removal** — Phase O2's `app/api/export-pptx/route.ts` deleted (incompatible with `output: export`). Client-side ExportButton now falls back to PDF when PPTX endpoint returns 404/501. Test for the route removed.
+3. **Workbook as static asset** — `public/workbook.xlsx` + `public/.nojekyll` provisioned. No runtime fetches existed (workbook is build-time only).
+4. **GitHub Actions workflow** — `.github/workflows/deploy.yml` with `actions/configure-pages@v4` + `actions/deploy-pages@v4`. Builds with `NEXT_PUBLIC_BASE_PATH=/memory-cycle-app`.
+5. **`.env.production`** committed (public-only base-path value).
+6. **Local build verified** — `out/` populated with `/memory-cycle-app/_next/...` asset prefixes:
+   ```
+   out/
+   ├── .nojekyll
+   ├── 404.html
+   ├── _next/
+   │   ├── 3UczVvmChY0VvmYfKpMhm/
+   │   └── static/
+   ├── index.html
+   ├── index.txt
+   └── workbook.xlsx
+   ```
+7. **`v1.0.0` tag** re-anchored at the deploy-ready commit (`87d9720`).
+8. **183 tests passing** (was 184; phase-o2 test removed alongside the API route).
+
+### Step 6 — push: BLOCKED on credentials
+
+`gh` CLI installed via Homebrew (v2.92.0) but **`gh auth status` reports not logged in**, and `~/.gitconfig` has no credentials. Cannot run `gh auth login` autonomously (browser-interactive).
+
+### Step 7-9 — Pages enable + deploy + smoke test: BLOCKED downstream
+
+Cannot enable Pages or watch the workflow without push having succeeded.
+
+### Manual steps for the user (Phase Pages completion)
+
+Run these in the project root:
+
+```bash
+# 1. Authenticate gh CLI (browser flow)
+gh auth login   # pick GitHub.com, HTTPS, login with browser, authorize
+
+# 2. Create the repo and push (uses the v1.0.0 tag we created)
+gh repo create omresearch-ai/memory-cycle-app --public --source=. --remote=origin --push
+git push origin v1.0.0
+
+# 3. Enable Pages with GitHub Actions source
+gh api -X POST repos/omresearch-ai/memory-cycle-app/pages \
+  -f "source[branch]=main" \
+  -f "build_type=workflow" \
+  || true
+
+# 4. Watch the first deploy
+gh run watch --repo omresearch-ai/memory-cycle-app --exit-status
+
+# 5. Confirm live URL
+DEPLOY_URL=$(gh api repos/omresearch-ai/memory-cycle-app/pages --jq .html_url)
+echo "Deployed at: $DEPLOY_URL"
+curl -sI "$DEPLOY_URL" | head -1                 # expect HTTP/2 200
+curl -sI "${DEPLOY_URL}workbook.xlsx" | head -1  # expect HTTP/2 200
+```
+
+**Fallback if `gh repo create` fails (org SSO / permissions):**
+
+```bash
+# Create the repo manually at https://github.com/organizations/omresearch-ai/repositories/new
+git remote add origin https://github.com/omresearch-ai/memory-cycle-app.git
+git branch -M main
+git push -u origin main
+git push origin v1.0.0
+# Then enable Pages: settings/pages → Source: GitHub Actions → Save
+```
+
+### Verification checklist (post-push)
+
+- [ ] `gh run list --repo omresearch-ai/memory-cycle-app --workflow deploy.yml` shows a green run.
+- [ ] `https://omresearch-ai.github.io/memory-cycle-app/` returns HTTP 200.
+- [ ] Static asset `https://omresearch-ai.github.io/memory-cycle-app/workbook.xlsx` returns HTTP 200.
+- [ ] All 21 tabs render; sensitivity grid + Monte Carlo + tornado interactive.
+- [ ] Export XLSX + Export PDF both work in browser.
+- [ ] Export PPTX shows fallback alert + PDF download (server route is absent).
+
+### Final state
+
+| Field | Value |
+|---|---|
+| Live URL (target) | `https://omresearch-ai.github.io/memory-cycle-app/` |
+| Repo URL (target) | `https://github.com/omresearch-ai/memory-cycle-app` |
+| Local v1.0.0 tag | `87d9720` (re-anchored to Phase Pages commit) |
+| Tests | 183 passing |
+| Bundle | 249 KB first-load (static export) |
+| Static export size | 8 files in `out/` root, full `_next/static/` tree |
+
+End of Phase Pages. Local artifacts complete; auth + push + Pages enable are the three manual user steps remaining.
