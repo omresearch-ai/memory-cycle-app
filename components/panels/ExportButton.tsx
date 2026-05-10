@@ -73,22 +73,32 @@ export function ExportButton() {
     URL.revokeObjectURL(url);
   }
 
-  // Phase O2: PPTX via server-side API route. Client POSTs scenario
-  // state, server returns binary PPTX. pptxgenjs lives in serverless
-  // function runtime — never enters client bundle.
+  // Phase Pages: static export → no API route. PPTX export disabled on
+  // GitHub Pages build; falls back to PDF export. Re-enable on a Vercel
+  // (or any Node-runtime) deploy by restoring app/api/export-pptx/route.ts.
   async function exportPptx() {
     setBusy("pptx");
     try {
-      const res = await fetch("/api/export-pptx", {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const res = await fetch(`${basePath}/api/export-pptx`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario, overrides }),
       });
+      if (res.status === 501 || res.status === 404) {
+        alert(
+          "PPTX export requires server-runtime deploy. " +
+            "On the static GitHub Pages build, please use Export PDF instead.",
+        );
+        await exportPdf();
+        return;
+      }
       if (!res.ok) throw new Error(`Server returned ${res.status}`);
       const blob = await res.blob();
       download(blob, fileName("pptx"));
     } catch (e) {
-      console.error("PPTX export failed:", e);
+      console.error("PPTX export failed; falling back to PDF:", e);
+      await exportPdf();
     } finally {
       setBusy(null);
     }

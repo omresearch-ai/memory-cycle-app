@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Phase Pages: static export to GitHub Pages under /memory-cycle-app.
+  output: "export",
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
+  assetPrefix: process.env.NEXT_PUBLIC_BASE_PATH
+    ? `${process.env.NEXT_PUBLIC_BASE_PATH}/`
+    : undefined,
+  images: { unoptimized: true },
+  trailingSlash: true,
   webpack: (config, { isServer }) => {
     // Phase N7: pptxgenjs imports node:https for its image-fetch path. We
     // never use that in-browser; alias to false so webpack stops trying to
