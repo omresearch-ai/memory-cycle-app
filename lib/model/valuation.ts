@@ -26,47 +26,39 @@ function applyFramework(
   fw: ValuationFramework,
   pnl: PnLOutputs,
   ref: ValuationRef,
+  pe?: import("@/lib/types").PEMultipliers,
 ): ValuationResult | null {
   const block = pnl.perMaker[ref.maker];
   if (!block) return null;
   let pt = 0;
-  switch (fw.framework) {
-    case "davidson_PE_FY30": {
-      // 3-year discount at 10% → divisor 1.331
-      pt = (fw.multiplier * block.eps[2030]) / 1.331;
-      break;
-    }
-    case "melius_PE_FY28": {
-      pt = fw.multiplier * block.eps[2028];
-      break;
-    }
-    case "hsbc_PB_NTM": {
-      const avg = (block.bvpsByYear[2027] + block.bvpsByYear[2028]) / 2;
-      pt = fw.multiplier * avg;
-      break;
-    }
-    case "ubs_PB_NTM": {
-      pt = fw.multiplier * block.bvpsByYear[2026];
-      break;
-    }
-    case "bernstein_PE_FY26": {
-      pt = fw.multiplier * block.eps[2026];
-      break;
-    }
-    case "bottomsup_PE_FY27": {
-      pt = fw.multiplier * block.eps[2027];
-      break;
-    }
-    default:
-      return null;
+  // Phase F: per-framework compression multiplier (default 1.0).
+  let comp = 1;
+  if (pe) {
+    if (fw.framework === "davidson_PE_FY30") comp = pe.davidson;
+    else if (fw.framework === "melius_PE_FY28") comp = pe.melius;
+    else if (fw.framework === "hsbc_PB_NTM") comp = pe.hsbc;
+    else if (fw.framework === "ubs_PB_NTM") comp = pe.ubs;
+    else if (fw.framework === "bernstein_PE_FY26") comp = pe.bernstein;
+    else if (fw.framework === "bottomsup_PE_FY27") comp = pe.bottomsup;
   }
-  return { framework: fw.framework, pt, ptUSD: 0 }; // ptUSD filled by caller
+  const m = fw.multiplier * comp;
+  switch (fw.framework) {
+    case "davidson_PE_FY30":   pt = (m * block.eps[2030]) / 1.331; break;
+    case "melius_PE_FY28":     pt = m * block.eps[2028]; break;
+    case "hsbc_PB_NTM":        pt = m * (block.bvpsByYear[2027] + block.bvpsByYear[2028]) / 2; break;
+    case "ubs_PB_NTM":         pt = m * block.bvpsByYear[2026]; break;
+    case "bernstein_PE_FY26":  pt = m * block.eps[2026]; break;
+    case "bottomsup_PE_FY27":  pt = m * block.eps[2027]; break;
+    default: return null;
+  }
+  return { framework: fw.framework, pt, ptUSD: 0 };
 }
 
 export function valuationModel(
   pnl: PnLOutputs,
   refs: ValuationRef[],
   krwPerUsd: number,
+  peMultipliers?: import("@/lib/types").PEMultipliers,
 ): ValuationOutputs {
   const byTicker: Record<string, TickerValuation> = {};
 
@@ -76,7 +68,7 @@ export function valuationModel(
     const fxToUSD = ref.currency === "KRW" ? 1 / krwPerUsd : 1;
     const results: ValuationResult[] = [];
     for (const fw of ref.frameworks) {
-      const r = applyFramework(fw, pnl, ref);
+      const r = applyFramework(fw, pnl, ref, peMultipliers);
       if (r) {
         r.ptUSD = r.pt * fxToUSD;
         results.push(r);

@@ -15,11 +15,10 @@ export interface AutoTableOptions {
     section: "head" | "body" | "foot";
     column: { index: number };
     row: { index: number };
-    cell: {
-      text: string | string[];
-      styles: Record<string, unknown>;
-    };
-  }) => void;
+    // jspdf-autotable's CellHookData has a strongly-typed Styles object.
+    // Loose-typed here to keep our shim portable.
+    cell: { text: string | string[]; styles: Record<string, unknown> };
+  } & Record<string, unknown>) => void;
 }
 
 export type ApplyAutoTableType = (

@@ -42,6 +42,8 @@ export interface UIOverrides {
   // FY27 HBM industry units uplift — multiplier on every accelerator's
   // FY27 unitsByYear. 1.0 = 0%, 1.6 = +60%, 0.8 = -20%.
   fy27HbmUnitsUplift: number;
+  // Phase F: per-framework PE compression sliders.
+  peCompression?: import("@/lib/types").PEMultipliers;
 }
 
 const DEFAULT_OVERRIDES: UIOverrides = {
@@ -59,6 +61,9 @@ const DEFAULT_OVERRIDES: UIOverrides = {
   dramAspHaircut: 1.0,
   gmCompression: 0,
   fy27HbmUnitsUplift: 1.0,
+  peCompression: {
+    davidson: 1, melius: 1, hsbc: 1, ubs: 1, bernstein: 1, bottomsup: 1,
+  },
 };
 
 // True when any sensitivity-panel slider is in a non-default state.
@@ -74,9 +79,30 @@ export function hasOverrides(o: UIOverrides): boolean {
   return false;
 }
 
+// Phase F: severity dial 0-200% per scenario; default 100%.
+export type SeverityMap = Partial<Record<ScenarioId, number>>;
+
+// Phase F: subjective probability per scenario (0-100). Used for EV PT.
+export type ConfidenceMap = Partial<Record<ScenarioId, number>>;
+
+const DEFAULT_CONFIDENCE: ConfidenceMap = {
+  "davidson-bull": 12,
+  "melius-aggressive": 8,
+  "super-cycle": 5,
+  "base-consensus": 30,
+  "sell-side-median": 10,
+  "bear-samsung-flood": 7,
+  "bear-china-overcap": 7,
+  "bear-ai-capex-pause": 7,
+  "bear-cyclical-crash": 7,
+  "bear-geopolitical": 7,
+};
+
 interface AppState {
   scenario: ScenarioId;
   overrides: UIOverrides;
+  severity: SeverityMap;
+  confidence: ConfidenceMap;
   setScenario: (s: ScenarioId) => void;
   setAspMultiplier: (product: Product, mult: number) => void;
   setMuHbmMixMultiplier: (mult: number) => void;
@@ -84,13 +110,34 @@ interface AppState {
   setDramAspHaircut: (mult: number) => void;
   setGmCompression: (delta: number) => void;
   setFy27HbmUnitsUplift: (mult: number) => void;
+  setSeverity: (s: ScenarioId, v: number) => void;
+  setConfidence: (s: ScenarioId, v: number) => void;
+  setPECompression: (key: keyof import("@/lib/types").PEMultipliers, v: number) => void;
   resetOverrides: () => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
   scenario: "base-consensus",
   overrides: DEFAULT_OVERRIDES,
+  severity: {},
+  confidence: DEFAULT_CONFIDENCE,
   setScenario: (scenario) => set({ scenario }),
+  setSeverity: (s, v) =>
+    set((st) => ({ severity: { ...st.severity, [s]: v } })),
+  setConfidence: (s, v) =>
+    set((st) => ({ confidence: { ...st.confidence, [s]: v } })),
+  setPECompression: (key, v) =>
+    set((st) => ({
+      overrides: {
+        ...st.overrides,
+        peCompression: {
+          ...(st.overrides.peCompression ?? {
+            davidson: 1, melius: 1, hsbc: 1, ubs: 1, bernstein: 1, bottomsup: 1,
+          }),
+          [key]: v,
+        },
+      },
+    })),
   setAspMultiplier: (product, mult) =>
     set((s) => ({
       overrides: {
@@ -195,7 +242,12 @@ export function buildInputs(
     scenario,
     supply: { ...DEFAULT_INPUTS.supply, waferMix },
     demand,
-    pnl: { ...DEFAULT_INPUTS.pnl, aspPath, gmByFamily },
+    pnl: {
+      ...DEFAULT_INPUTS.pnl,
+      aspPath,
+      gmByFamily,
+      peMultipliers: overrides.peCompression,
+    },
   };
 }
 

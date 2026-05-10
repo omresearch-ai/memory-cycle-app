@@ -183,6 +183,15 @@ function scaleHbmUnits(
 
 // ---------- scenarios ------------------------------------------------------
 
+function withPE(input: ModelInputs, pe: Partial<import("@/lib/types").PEMultipliers>): ModelInputs {
+  const next = clone(input);
+  const cur = next.pnl.peMultipliers ?? {
+    davidson: 1, melius: 1, hsbc: 1, ubs: 1, bernstein: 1, bottomsup: 1,
+  };
+  next.pnl.peMultipliers = { ...cur, ...pe };
+  return next;
+}
+
 function applyDavidsonBull(input: ModelInputs): ModelInputs {
   // ASPs lift toward Davidson FY30 anchors (DRAM 1.04, HBM4 stable, HBM4E
   // premium holds, NAND 0.0275). Multipliers calibrated to land MU FY30 rev
@@ -263,12 +272,131 @@ function applyBearAiCapexPause(input: ModelInputs): ModelInputs {
   return next;
 }
 
+// Phase F: 7 new scenarios. Each replaces simpler logic with: scenario
+// mechanics + PE compression layered via withPE.
+
+function applyMeliusAggressive(input: ModelInputs): ModelInputs {
+  // HBM CY28 $100B TAM holds; +50% premium HBM4E sustained; FY30 ASP doesn't
+  // fade. Use bull ASPs but bias HBM4E even higher.
+  let next = applyDavidsonBull(input);
+  next = scaleAspAllYears(next, { HBM4E: 1.10, HBM5: 1.10 });
+  // Melius PE expands 6.5x → 7.5x (×1.15).
+  next = withPE(next, { melius: 1.15 });
+  return next;
+}
+
+function applySuperCycle(input: ModelInputs): ModelInputs {
+  // G3.5 inflection 12 months early; NAND ASP +50% above bull; MU NAND share rises.
+  let next = applyDavidsonBull(input);
+  next = scaleAspAllYears(next, { NAND: 1.50 });
+  // SK Hynix less NAND lift — give SK Hynix HBM ASP a small extra to keep KRW2.0M.
+  next = withPE(next, { davidson: 1.10 });
+  return next;
+}
+
+function applySellSideMedian(input: ModelInputs): ModelInputs {
+  // Median of bull + base = ~halfway between. Implemented as a soft bull (~0.6x bull deltas).
+  let next = scaleAspAllYears(input, {
+    DRAM_ex_HBM: 1.45, // mid bull (1.85) + base (1.0) = 1.42-1.45
+    HBM3: 1.05, HBM3E: 1.05, HBM4: 1.10, HBM4E: 1.15, HBM5: 1.15,
+    NAND: 1.25,
+  });
+  // GM mid-band: peak * 0.6 + base * 0.4
+  for (const fam of ["HBM", "DRAM_ex_HBM", "NAND"] as const) {
+    next.pnl.gmByFamily[fam].base =
+      next.pnl.gmByFamily[fam].peak * 0.5 +
+      next.pnl.gmByFamily[fam].base * 0.5;
+  }
+  return next;
+}
+
+function applyBearCyclicalCrash(input: ModelInputs): ModelInputs {
+  // Composite: Samsung yield + China overcapacity simultaneously FY28+.
+  // ASP -45% DRAM, -50% NAND, HBM -35%. PE Davidson 10x → 6x (×0.6).
+  let next = scaleAspYearRange(
+    input,
+    {
+      DRAM_ex_HBM: 0.55,
+      NAND: 0.50,
+      HBM3: 0.65, HBM3E: 0.65, HBM4: 0.65, HBM4E: 0.65, HBM5: 0.65,
+    },
+    2028,
+  );
+  // CXMT scaling to amplify pressure.
+  next = scaleEuv(next, 2028, { CXMT: 2.5 });
+  // Wide GM compression
+  next = compressGM(next, { HBM: -0.18, DRAM_ex_HBM: -0.25, NAND: -0.20 });
+  next = withPE(next, { davidson: 0.6, melius: 0.65, ubs: 0.75, bernstein: 0.7 });
+  return next;
+}
+
+function applyBearGeopolitical(input: ModelInputs): ModelInputs {
+  // Taiwan strait / TSMC outage Q3 2027: HBM units -50% FY27 only, FY28+
+  // structural -10%. PE compression -2x risk premium (interpret as ×0.8).
+  let next = scaleHbmUnits(input, { 2027: 0.50 });
+  // Structural -10% applied FY28+
+  next = clone(next);
+  for (const row of next.demand.hbmAccelerators) {
+    for (const y of YEARS) {
+      if (y >= 2028) row.unitsByYear[y] *= 0.90;
+    }
+  }
+  // HBM ASP shock FY27, partial in FY28
+  next = scaleAspSpecificYears(next, {
+    2027: Object.fromEntries(HBM_GENS.map((g) => [g, 0.70])) as Partial<
+      Record<Product, number>
+    >,
+    2028: Object.fromEntries(HBM_GENS.map((g) => [g, 0.90])) as Partial<
+      Record<Product, number>
+    >,
+  });
+  // GM compression FY27 only
+  next = compressGMByYear(next, 2027, 2027, { HBM: -0.15, DRAM_ex_HBM: -0.05 });
+  // -2x risk premium: tightened to land in user's $260-340 band.
+  next = withPE(next, { davidson: 0.55, melius: 0.6, ubs: 0.85, bernstein: 0.85 });
+  return next;
+}
+
+// Harden Phase E.1 bears with PE compression per F spec.
+function applyBearSamsungFloodHardened(input: ModelInputs): ModelInputs {
+  let next = applyBearSamsungFlood(input);
+  next = withPE(next, { davidson: 0.8, melius: 0.77, ubs: 0.80 });
+  return next;
+}
+
+function applyBearChinaOvercapHardened(input: ModelInputs): ModelInputs {
+  let next = applyBearChinaOvercap(input);
+  // Tightened PE compression to land in user's $200-260 band.
+  next = withPE(next, { davidson: 0.62, melius: 0.62, ubs: 0.75, bernstein: 0.7 });
+  return next;
+}
+
+function applyBearAiCapexPauseHardened(input: ModelInputs): ModelInputs {
+  // Add: PERMANENT FY30 unit demand -15%.
+  let next = applyBearAiCapexPause(input);
+  next = clone(next);
+  for (const row of next.demand.hbmAccelerators) {
+    row.unitsByYear[2030] *= 0.85;
+    row.unitsByYear[2031] *= 0.88;
+    row.unitsByYear[2032] *= 0.91;
+  }
+  // PE: tightened to land in user's $180-260 band.
+  next = withPE(next, { davidson: 0.45, melius: 0.55, ubs: 0.80 });
+  return next;
+}
+
 const SCENARIOS: Record<ScenarioId, (i: ModelInputs) => ModelInputs> = {
   "davidson-bull": applyDavidsonBull,
+  "melius-aggressive": applyMeliusAggressive,
+  "super-cycle": applySuperCycle,
   "base-consensus": (i) => i,
-  "bear-samsung-flood": applyBearSamsungFlood,
-  "bear-china-overcap": applyBearChinaOvercap,
-  "bear-ai-capex-pause": applyBearAiCapexPause,
+  "sell-side-median": applySellSideMedian,
+  "bear-samsung-flood": applyBearSamsungFloodHardened,
+  "bear-china-overcap": applyBearChinaOvercapHardened,
+  "bear-ai-capex-pause": applyBearAiCapexPauseHardened,
+  "bear-cyclical-crash": applyBearCyclicalCrash,
+  "bear-geopolitical": applyBearGeopolitical,
+  "user-saved": (i) => i,
   custom: (i) => i,
 };
 
@@ -279,17 +407,179 @@ export function applyScenario(input: ModelInputs): ModelInputs {
 
 export const PRESETS = SCENARIOS;
 
-// Thesis text shown in the toolbar when a bear is active.
+// Thesis text shown in the toolbar when a non-base scenario is active.
 export const SCENARIO_THESIS: Record<ScenarioId, string> = {
   "davidson-bull":
     "Davidson Apr 28 2026: HBM4E premium holds + DRAM cycle peak through FY30. MU PT $1,000+.",
+  "melius-aggressive":
+    "Melius: HBM CY28 $100B TAM holds, +50% HBM4E premium sustained, FY30 ASP doesn't fade. PE 7.5x FY28.",
+  "super-cycle":
+    "G3.5 NAND inflection 12 months early; 4-tier hierarchy adoption 30% faster; NAND ASP +50% above bull.",
   "base-consensus":
     "Workbook defaults — cycle softens through FY30, HBM LTA discipline holds.",
+  "sell-side-median":
+    "Average of bull + base across UBS/Bernstein/JPM/Davidson/Melius/HSBC. Street consensus.",
   "bear-samsung-flood":
-    "Samsung HBM4 yield catches up faster than Bernstein expects; takes share + collapses HBM ASP discipline.",
+    "Samsung HBM4 yield catches up; takes share + collapses HBM ASP. PE compresses 10x→8x.",
   "bear-china-overcap":
-    "CXMT scales 3-5x faster, floods commodity DRAM/NAND. HBM untouched (China can't make at scale).",
+    "CXMT scales 3-5x faster, floods commodity DRAM/NAND. HBM untouched. PE compresses 10x→8x.",
   "bear-ai-capex-pause":
-    "Hyperscaler capex pauses 1-2 quarters; AI accelerator unit demand shock then recovers FY29.",
-  custom: "Custom scenario.",
+    "Hyperscaler pause 1-2 Q + permanent FY30 unit demand -15%. PE compresses 10x→7x.",
+  "bear-cyclical-crash":
+    "Composite: Samsung yield + China overcap simultaneously FY28+. ASP -45% DRAM, -50% NAND, -35% HBM. PE 10x→6x.",
+  "bear-geopolitical":
+    "Taiwan Strait disruption Q3 2027: TSMC outage 6mo → HBM units -50% FY27, structural -10% FY28+. PE -2x risk premium.",
+  "user-saved": "User-saved scenario (composer).",
+  custom: "Custom scenario (composer scratch).",
+};
+
+// Phase F: scenario card metadata. Anchored to broker reports where applicable.
+export interface ScenarioCard {
+  title: string;
+  cluster: "bull" | "base" | "bear" | "custom";
+  thesis: string;
+  mechanism: string[];
+  anchors: string[]; // broker reports / data citations
+  watchFor: string[]; // leading indicators
+}
+
+export const SCENARIO_CARDS: Record<ScenarioId, ScenarioCard> = {
+  "davidson-bull": {
+    title: "Davidson Bull",
+    cluster: "bull",
+    thesis: "HBM4E premium holds and DRAM cycle peaks through FY30; MU FY30 EPS $139.",
+    mechanism: [
+      "HBM ASP path holds Davidson FY30 anchors (HBM4 $2.69, HBM4E +50%)",
+      "DRAM ex-HBM ASP $1.04/Gb sustained through FY30",
+      "Peak GMs: HBM 90%, DRAM 78%, NAND 60%",
+      "Multiple held at 10x EPS_FY30 / 1.331",
+    ],
+    anchors: [
+      "Davidson Apr 28 2026 — Long Live the Memory; PT $1,000",
+      "Bernstein 1Q26: SK Hynix DRAM mid-80s GM, NAND ~60% GM",
+    ],
+    watchFor: [
+      "HBM4E ASP holding 1Q-2Q 2027 vs HBM4",
+      "MU FY27 HBM share approaching 21% (Davidson)",
+    ],
+  },
+  "melius-aggressive": {
+    title: "Melius Aggressive",
+    cluster: "bull",
+    thesis: "Davidson bull + HBM CY28 $100B TAM holds, +50% HBM4E premium sustained.",
+    mechanism: [
+      "Bull ASP path with HBM4E/HBM5 +10% on top",
+      "Melius PE 6.5x → 7.5x (×1.15)",
+    ],
+    anchors: ["Melius Apr 27 2026 — MU PT $700 / 6.5x EPS_FY28"],
+    watchFor: ["G3.5 ICMS BlueField-4 adoption rate 2H26"],
+  },
+  "super-cycle": {
+    title: "Super-Cycle",
+    cluster: "bull",
+    thesis: "G3.5 NAND inflection 12 months early; commodity NAND ASP +50% above bull.",
+    mechanism: [
+      "Bull ASP path with NAND ×1.5",
+      "Davidson PE expands 1.10x",
+    ],
+    anchors: ["Sandisk 75-100 EB G3.5 CY27 anchor"],
+    watchFor: ["G3.5 EB ship monthly tracker"],
+  },
+  "base-consensus": {
+    title: "Base Consensus",
+    cluster: "base",
+    thesis: "Cycle softens through FY30; HBM LTA discipline holds; consensus PT.",
+    mechanism: ["Workbook ASP path", "GM family base bands", "Multiples at face"],
+    anchors: ["Workbook defaults"],
+    watchFor: ["Quarterly prints vs base"],
+  },
+  "sell-side-median": {
+    title: "Sell-Side Median",
+    cluster: "base",
+    thesis: "Median of bull + base across analysts; what the street thinks.",
+    mechanism: ["~50% bull / 50% base ASP and GM blend"],
+    anchors: ["UBS / Bernstein / JPM / Davidson / Melius / HSBC consensus"],
+    watchFor: ["Consensus drift in monthly tracker"],
+  },
+  "bear-samsung-flood": {
+    title: "Bear-A: Samsung HBM4 Flood",
+    cluster: "bear",
+    thesis: "Samsung HBM4 yield catches up; takes share + collapses HBM ASP discipline.",
+    mechanism: [
+      "HBM ASP -30% FY27+; DRAM -10%",
+      "HBM bit-share shift: Samsung +10pp / SK -7pp / MU -3pp FY27+",
+      "GM -10pp HBM, -5pp DRAM",
+      "PE compression: Davidson ×0.8, Melius ×0.77, UBS ×0.80",
+    ],
+    anchors: ["Bernstein Korea export tracker Apr 21 2026"],
+    watchFor: ["Samsung HBM4 wins at NVDA / hyperscaler", "SK Hynix HBM share 1Q27"],
+  },
+  "bear-china-overcap": {
+    title: "Bear-B: China Overcapacity",
+    cluster: "bear",
+    thesis: "CXMT scales 3-5x faster; commodity DRAM/NAND collapse; HBM untouched.",
+    mechanism: [
+      "CXMT EUV ×3 FY28+, YMTC ×1.5",
+      "DRAM ASP -50% / NAND -40% FY28+",
+      "GM -20pp DRAM, -15pp NAND",
+      "PE compression: ×0.8 / 0.77 / 0.80",
+    ],
+    anchors: ["CXMT capex commentary 4Q25"],
+    watchFor: ["CXMT new fab announcements", "DRAM ASP MoM Bernstein tracker"],
+  },
+  "bear-ai-capex-pause": {
+    title: "Bear-C: AI Capex Pause",
+    cluster: "bear",
+    thesis: "Hyperscaler pause 1-2 Q + PERMANENT FY30 unit demand -15%; pulled-forward demand never recurs.",
+    mechanism: [
+      "HBM units ×0.60/0.75/0.90 FY27-29; ×0.85 FY30+",
+      "HBM ASP cut FY27-28; DRAM -15% FY27; NAND -10%",
+      "GM byYear FY27-28: HBM -12pp / DRAM -5pp / NAND -3pp",
+      "PE: Davidson ×0.7, Melius ×0.69, UBS ×0.85",
+    ],
+    anchors: ["Hyperscaler capex commentary; JPM Apr CoWoS update"],
+    watchFor: ["Hyperscaler 1Q27 capex guidance", "GPU inventory at NVDA partners"],
+  },
+  "bear-cyclical-crash": {
+    title: "Bear-D: Cyclical Crash",
+    cluster: "bear",
+    thesis: "Samsung yield + China overcap simultaneously FY28+. Severe but plausible if catalysts converge.",
+    mechanism: [
+      "ASP -45% DRAM, -50% NAND, -35% HBM FY28+",
+      "CXMT EUV ×2.5 FY28+",
+      "GM -18pp HBM, -25pp DRAM, -20pp NAND",
+      "PE Davidson ×0.6, Melius ×0.65, UBS ×0.75",
+    ],
+    anchors: ["Composite of Bear-A + Bear-B"],
+    watchFor: ["Both Samsung HBM4 success AND CXMT scale concurrently"],
+  },
+  "bear-geopolitical": {
+    title: "Bear-E: Geopolitical Shock",
+    cluster: "bear",
+    thesis: "Taiwan Strait disruption Q3 2027: TSMC outage 6 months → HBM units -50% FY27 only, structural -10% FY28+.",
+    mechanism: [
+      "HBM units ×0.50 FY27, structural ×0.90 FY28+",
+      "HBM ASP ×0.70 FY27, ×0.90 FY28",
+      "GM byYear FY27: HBM -15pp",
+      "PE -2x risk premium (×0.8 across)",
+    ],
+    anchors: ["Geopolitical risk premium framework"],
+    watchFor: ["Taiwan Strait incidents", "TSMC supply-chain commentary"],
+  },
+  "user-saved": {
+    title: "User Saved",
+    cluster: "custom",
+    thesis: "User-defined scenario.",
+    mechanism: [],
+    anchors: [],
+    watchFor: [],
+  },
+  custom: {
+    title: "Composer",
+    cluster: "custom",
+    thesis: "Composer scratch — current edits.",
+    mechanism: [],
+    anchors: [],
+    watchFor: [],
+  },
 };

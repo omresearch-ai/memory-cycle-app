@@ -126,7 +126,20 @@ export interface ValuationRef {
   frameworks: ValuationFramework[];
 }
 
+// Phase F: per-framework PE compression knobs. 1.0 = no compression.
+// Bears typically <1.0; bulls can go >1.0. Surfaced in Sensitivity panel.
+export interface PEMultipliers {
+  davidson: number;
+  melius: number;
+  hsbc: number;
+  ubs: number;
+  bernstein: number;
+  bottomsup: number;
+}
+
 export interface PnLInputs {
+  // Per-framework PE multiplier compressors (Phase F). Default all 1.0.
+  peMultipliers?: PEMultipliers;
   // Per-product per-year base ASPs in USD/Gb. KRW makers use the FX rate.
   aspPath: Record<Product, ByYear<number>>;
 
@@ -215,12 +228,20 @@ export interface ValuationOutputs {
 //   bear-samsung-flood — Samsung HBM4 yield catch-up + LTA break
 //   bear-china-overcap — CXMT 3-5x scaling, commodity DRAM/NAND collapse
 //   bear-ai-capex-pause — Hyperscaler capex pause 1-2 quarters
+// Phase F: 12-scenario taxonomy. Bull cluster (3), Base cluster (2),
+// Bear cluster (5), Custom (2 — saved + composer scratch).
 export type ScenarioId =
   | "davidson-bull"
+  | "melius-aggressive"
+  | "super-cycle"
   | "base-consensus"
+  | "sell-side-median"
   | "bear-samsung-flood"
   | "bear-china-overcap"
   | "bear-ai-capex-pause"
+  | "bear-cyclical-crash"
+  | "bear-geopolitical"
+  | "user-saved"
   | "custom";
 
 // ---- Aggregated input / output -------------------------------------------

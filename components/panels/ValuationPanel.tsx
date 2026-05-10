@@ -15,19 +15,30 @@ import type { ScenarioId } from "@/lib/types";
 
 const SCENARIO_LABEL: Record<ScenarioId, string> = {
   "davidson-bull": "Bull",
+  "melius-aggressive": "Melius",
+  "super-cycle": "Super",
   "base-consensus": "Base",
+  "sell-side-median": "Median",
   "bear-samsung-flood": "Bear-A",
   "bear-china-overcap": "Bear-B",
   "bear-ai-capex-pause": "Bear-C",
+  "bear-cyclical-crash": "Bear-D",
+  "bear-geopolitical": "Bear-E",
+  "user-saved": "Saved",
   custom: "Custom",
 };
 
 const SCENARIOS: ScenarioId[] = [
   "davidson-bull",
+  "melius-aggressive",
+  "super-cycle",
   "base-consensus",
+  "sell-side-median",
   "bear-samsung-flood",
   "bear-china-overcap",
   "bear-ai-capex-pause",
+  "bear-cyclical-crash",
+  "bear-geopolitical",
 ];
 
 const FRAMEWORK_LABEL: Record<string, string> = {

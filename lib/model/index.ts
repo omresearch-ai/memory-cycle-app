@@ -22,6 +22,7 @@ export function runModel(inputs: ModelInputs): ModelOutputs {
     pnl,
     scoped.pnl.valuationRefs,
     scoped.pnl.fx.krwPerUsd,
+    scoped.pnl.peMultipliers,
   );
 
   return { supply, demand, balance, asp, pnl, valuation };

@@ -49,9 +49,9 @@ describe("XLSX export — sheet structure", () => {
     expect(names).toContain("PnL_MU_SKHynix");
     expect(names).toContain("Sensitivity");
     expect(names).toContain("Inputs");
-    // 5 scenario sheets prefixed S_
+    // Phase F: 10 scenario sheets prefixed S_ (was 5 before Phase F).
     const scenarioSheets = names.filter((n) => n.startsWith("S_"));
-    expect(scenarioSheets.length).toBe(5);
+    expect(scenarioSheets.length).toBe(10);
   });
 });
 

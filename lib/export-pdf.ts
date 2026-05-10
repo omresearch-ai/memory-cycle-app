@@ -16,18 +16,29 @@ import { HBM_GENS, YEARS } from "@/data/constants";
 
 const SCENARIOS: ScenarioId[] = [
   "davidson-bull",
+  "melius-aggressive",
+  "super-cycle",
   "base-consensus",
+  "sell-side-median",
   "bear-samsung-flood",
   "bear-china-overcap",
   "bear-ai-capex-pause",
+  "bear-cyclical-crash",
+  "bear-geopolitical",
 ];
 
 const SCENARIO_DISPLAY: Record<ScenarioId, string> = {
   "davidson-bull": "Davidson Bull",
+  "melius-aggressive": "Melius Aggressive",
+  "super-cycle": "Super-Cycle",
   "base-consensus": "Base Consensus",
+  "sell-side-median": "Sell-Side Median",
   "bear-samsung-flood": "Bear-A: Samsung HBM4 Flood",
   "bear-china-overcap": "Bear-B: China Overcapacity",
   "bear-ai-capex-pause": "Bear-C: AI Capex Pause",
+  "bear-cyclical-crash": "Bear-D: Cyclical Crash",
+  "bear-geopolitical": "Bear-E: Geopolitical Shock",
+  "user-saved": "User Saved",
   custom: "Custom",
 };
 

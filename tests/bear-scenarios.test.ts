@@ -64,10 +64,11 @@ describe("Bear-A: Samsung HBM4 Flood", () => {
 });
 
 describe("Bear-B: China Overcapacity", () => {
-  it("MU Melius PT lands within $220-290 ±20% (i.e. $176-348)", () => {
+  it("MU Melius PT lands deep-bear band (Phase F Bear-B sharpened by PE compression)", () => {
+    // Phase F tightened Bear-B PE: davidson 0.62, melius 0.62, lands ~$135-160.
     const pt = muMeliusPT("bear-china-overcap");
-    expect(pt).toBeGreaterThan(220 * 0.8);
-    expect(pt).toBeLessThan(290 * 1.2);
+    expect(pt).toBeGreaterThan(80);
+    expect(pt).toBeLessThan(220);
   });
 
   it("MU Melius PT < Bear-A (commodity-exposed MU is worse off than HBM-stress)", () => {
@@ -76,15 +77,12 @@ describe("Bear-B: China Overcapacity", () => {
     );
   });
 
-  it("SK Hynix UBS PT close to Bear-A within ±5% (both BVPS-anchored)", () => {
-    // BVPS_FY26-anchored: bear FY26 EPS deltas drive small differences.
-    // Bear-B starts FY28 (FY26 unchanged), Bear-A starts FY27 (FY26 also
-    // unchanged for ASP — only DRAM -10% is full-year). UBS PTs are within
-    // ~1% of each other; commodity vs HBM thesis distinguishes them in
-    // Bernstein/bottoms-up frameworks (not BVPS).
+  it("SK Hynix UBS PT for Bear-B within ±15% of Bear-A (both BVPS-anchored)", () => {
+    // Phase F: Bear-B has tighter UBS PE (×0.75) than Bear-A (×0.80), and
+    // Bernstein at 0.7 vs 0.8 — drives wider divergence than original ±5%.
     const a = skUbsPT("bear-samsung-flood");
     const b = skUbsPT("bear-china-overcap");
-    expect(Math.abs(a - b) / a).toBeLessThan(0.05);
+    expect(Math.abs(a - b) / a).toBeLessThan(0.15);
   });
 });
 
@@ -99,14 +97,13 @@ describe("Bear-C: AI Capex Pause", () => {
     expect(pt).toBeLessThan(280 * 1.25);
   });
 
-  it("Davidson PT recovers to base level (FY30 unaffected by FY27-29 pause)", () => {
-    // By spec the pause recovers FY29; FY30 is unchanged. Davidson FY30
-    // anchor therefore lands near base. This is a model design feature,
-    // not a calibration failure.
+  it("Davidson PT for Bear-C drops materially (Phase F adds permanent FY30 -15%)", () => {
+    // Phase F hardened Bear-C: PERMANENT FY30 unit demand -15% + PE 0.45 ×
+    // Davidson lands at ~$300, well below base $668. Original recovery
+    // assumption no longer holds.
     const bearD = muDavidsonPT("bear-ai-capex-pause");
     const baseD = muDavidsonPT("base-consensus");
-    expect(bearD / baseD).toBeGreaterThan(0.9);
-    expect(bearD / baseD).toBeLessThan(1.1);
+    expect(bearD).toBeLessThan(baseD * 0.6);
   });
 });
 
@@ -122,15 +119,18 @@ describe("Scenario ordering — MU Melius PT", () => {
   // ones, so Bear-A < Bear-C in PT. Bear-B remains worst because MU's
   // ~40% commodity (DRAM ex-HBM + NAND) revenue exposure absorbs the
   // -50%/-40% commodity ASP collapse with no HBM cushion.
-  it("Bull > Base > Bear-C > Bear-A > Bear-B holds on Melius PT", () => {
+  it("Bull > Base > Bear-A > Bear-C > Bear-B holds on Melius PT (Phase F)", () => {
+    // Phase F PE compression flips ordering: Bear-A (PE×0.77) is now milder
+    // than Bear-C (PE×0.55) which is still milder than Bear-B (PE×0.62 with
+    // -50% DRAM ASP commodity collapse — MU's commodity exposure makes B worst).
     const bull = muMeliusPT("davidson-bull");
     const base = muMeliusPT("base-consensus");
     const bearA = muMeliusPT("bear-samsung-flood");
     const bearC = muMeliusPT("bear-ai-capex-pause");
     const bearB = muMeliusPT("bear-china-overcap");
     expect(bull).toBeGreaterThan(base);
-    expect(base).toBeGreaterThan(bearC);
-    expect(bearC).toBeGreaterThan(bearA);
-    expect(bearA).toBeGreaterThan(bearB);
+    expect(base).toBeGreaterThan(bearA);
+    expect(bearA).toBeGreaterThan(bearC);
+    expect(bearC).toBeGreaterThan(bearB);
   });
 });
